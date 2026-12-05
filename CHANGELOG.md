@@ -1,6 +1,10 @@
 # Changelog
 All notable changes are listed here. Format based on Keep a Changelog; versions follow SemVer.
 
+## [2.0.2] - 2026-12-05
+### Changed
+- **Release & Documentation Alignment:** Updated in-app updater and CI release publishing to target `apolar76/hoptrace-free`, added `GUIDE.md` and Windows SmartScreen / SHA-256 verification notes to `README.md`, and marked the Corporate tier as `On Request` in `README.md` and `Settings & License`.
+
 ## [1.5.6] - 2026-12-05
 ### Changed
 - **Free Tier Capability Alignment:**

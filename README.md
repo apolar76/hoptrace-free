@@ -38,9 +38,11 @@ See the [User Guide](GUIDE.md) for a complete walkthrough of all tabs, diagnosti
 
 ## Editions (Free, Pro & Corporate)
 
-Paid licenses are activated inside the app (`Settings & License` or `hoptrace-cli license activate`) via Polar.sh, with device activation limits and a 7-day offline grace period.
+- **Free:** Download directly from GitHub Releases and use immediately with no account required.
+- **Pro (up to 2 devices):** Available for direct purchase via Polar.sh. Activated inside the app (`Settings & License` or `hoptrace-cli license activate`) with a 7-day offline grace period.
+- **Corporate (5+ seats, on request):** Available on request for IT teams and branch offices needing multi-seat licenses, 365-day retention, preset JSON deployment, and Corporate Diagnostic Bundles. Support is provided via email on business days.
 
-| Capability | Free | Pro (up to 2 devices) | Corporate (5+ seats) |
+| Capability | Free | Pro (up to 2 devices) | Corporate (5+ seats, on request) |
 | :--- | :--- | :--- | :--- |
 | Active monitored destinations | Up to 3 (3 slots) | Up to 10 (unlimited slots) | Up to 25 (unlimited slots) |
 | Minimum monitoring interval | 60 seconds | 1 second | 1 second |
