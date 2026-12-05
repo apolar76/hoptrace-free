@@ -1,57 +1,130 @@
 # Changelog
-
-All notable public changes to HopTrace are listed here. Format based on Keep a Changelog; versions follow SemVer.
-
-## [2.0.0] - 2026-12-05
-### Added
-- **Layer-7 App & Backend Diagnostics (Pro & Corporate):**
-  - Added HTTP/HTTPS phase timing engine (DNS, TCP Connect, TLS Handshake, Server Processing / TTFB, Content Transfer, same-host redirects up to 5 hops) and deterministic **ISP vs Backend** correlation.
-  - Added **Interactive Browser Assessment** (isolated incognito WebviewWindow with Reload Page, Access Mode tag, same-origin iframe scanning, static-only capture warning, and sanitized `PerformanceResourceTiming` / `NavigationTiming` metadata with query strings stripped).
-  - Added **Zero-Leak Host-Locked Credential Store** and **Ephemeral Mini Login Window** (zero IPC permissions) for SSO/MFA web apps.
-  - Added **OS CPU/RAM Resource Guard** (85% safety threshold) and sequential Layer-7 background probe scheduler.
-  - Added **App & Backend Diagnostics** pop-up modal with `uPlot` charts, SQLite rollups/comparison queries, and dual-audience evidence report export (`DD-MM-YYYY HH:MM:SS` local timestamps).
+All notable changes are listed here. Format based on Keep a Changelog; versions follow SemVer.
 
 ## [1.5.6] - 2026-12-05
 ### Changed
 - **Free Tier Capability Alignment:**
-  - Increased Free tier **Endpoint slots** and **Active continuous monitoring** from `1` to `3` (`All Active` scope included).
-  - Set Free tier **Monitoring interval** minimum to **60 seconds** across Desktop GUI, CLI, and TUI.
-  - Aligned Free tier with **7-day** Per-Hop Historical Intelligence, limited Period Comparison (`1h`, `24h`, `3d`), Parallel DNS comparison (1 custom DNS resolver), basic VPN/DNS audit, and basic Printable HTML / Save as PDF reports.
+  - Increased Free tier **Endpoint slots** and **Active continuous monitoring** from `1` to `3` (`max_endpoint_slots = 3`, `max_active_targets = 3`, `allow_all_active_scope = true`), allowing Free users to add, edit, pause/resume, remove, and monitor up to 3 destinations simultaneously.
+  - Set Free tier **Monitoring interval** minimum to **60 seconds** (`min_monitor_interval_ms = 60_000`) across Desktop GUI, backend preferences, CLI, and TUI.
+  - Kept Free tier **Local Gateway monitoring** (Included), **Basic Health Dashboard**, **Basic Visual Route / MTR**, **7-day Per-hop historical**, **Limited Compare period** (`1h`, `24h`, `3d`), **Basic ASN Intelligence**, and **Basic Historical reports** (Printable HTML / Save as PDF).
 
-## [1.5.4] - 2026-12-04
+## [1.5.2] - 2026-12-04
 ### Changed
-- **Destination TCP Fallback Multi-Sample Probing:** Updated final TCP fallback probing to send 3 TCP handshake samples when primary traceroute does not reach the target, enabling end-to-end `Best/Avg/Worst`, `Jitter (MAD)`, `P50`, and sample loss metrics.
-- **Single-Sample Jitter Clarity:** Updated Hop Details and Uplink Session Summary to display `- (1 sample)` when only 1 successful RTT sample is available.
-- **Snapshot Trigger Labels & Filters:** Added `Periodic Trace` and `Auto Baseline` trigger filter options across Desktop History and `hoptrace-cli` TUI.
+- **Destination TCP Fallback Multi-Sample Probing:** Updated `probe_final_tcp_handshake_samples` in `traceroute.rs` to send 3 TCP handshake probes (instead of 1) when primary traceroute does not reach the target, enabling end-to-end `Best/Avg/Worst`, `Jitter (MAD)`, `P50`, and sample loss metrics on `Destination (TCP:...)` hops.
+- **Single-Sample Jitter Clarity:** Updated Hop Details and Uplink Session Summary in the Desktop UI to show `- (1 sample)` when only 1 successful RTT sample is available, preventing misinterpretation of `-` as `0 ms` or a probe error.
+
+## [1.4.4] - 2026-12-04
+### Fixed
+- **Snapshot Trigger Label & Filters (`Periodic` / `Auto`):** Fixed `formatTriggerLabel` in the Desktop UI and `format_trigger_summary` in report exports from falling back to `"Manual"` for `periodic` and `auto` route snapshots. Added `Periodic Trace` and `Auto Baseline` options to the Desktop History trigger filter, allowed `auto` in `query_route_history`, and included `periodic` / `auto` in the `hoptrace-cli` TUI `[g]` trigger filter cycle.
 
 ## [1.4.2] - 2026-12-03
 ### Changed
-- **Per-Hop Historical Intelligence Modal:** Added dedicated modal dialog in Desktop GUI and full-screen Hop Intelligence view in `hoptrace-cli` TUI.
-- **Watchlist Filter & Legacy Hop Stability:** Improved Watchlist UI stability during live updates and fixed legacy hop packet loss calculations.
+- **Per-Hop Historical Intelligence Pop-Up Modal (GUI):** Moved Per-Hop Historical Intelligence and Period Comparison into a dedicated modal dialog (`Inspect Hop History & Compare` button in Selected Hop Details or double-click on a route hop row, closable with `Close` or `Escape`) to prevent long vertical scrolling. Added structured GUI controls (`Selected Hop` dropdown, `Current Route Only` vs `All Historical Paths` table scope, and `Historical` / `Compare` mode toggle).
+- **TUI Hop Intelligence Summary & Modal (`hoptrace-cli`):** Simplified the `[2] Trace` bottom panel into a compact 3-line summary strip and added an interactive full-screen **Hop Intelligence & Period Comparison** modal (`Enter` or `h`) featuring a clear Side-by-Side comparison table (`Metric | Current Period | Previous Period | Delta | Status`), trend bars, and `Current Route Only` hop comparison filtering.
+
+### Fixed
+- **Watchlist Filter Bar & Card Reflow Glitch:** Stopped periodic 2-second Live Monitor ticks from rebuilding Watchlist row DOM elements or resizing the filter bar when `Issues first` is toggled off; persisted `Issues first` state in `localStorage` and stabilized filter pill widths and summary height.
+- **Legacy Hop Packet Loss Inference:** Fixed pre-v1.4.0 `route_hops` rows (which lack `sent_count` and `recv_count`) from defaulting to `sent_count = 3` (`66.7%` / `53.3%` bogus packet loss) when aggregating hop history or rollups.
 
 ## [1.4.0] - 2026-12-03
 ### Added
-- **Per-Hop Historical Intelligence & Period Comparison (GUI, TUI & CLI)**
-- **3-Tier Retention Lifecycle & Non-Destructive Downgrade Policy**
-- **Periodic Background Hop Trace Scheduler**
+- **Per-Hop Historical Intelligence & Period Comparison (GUI, TUI & CLI):**
+  - Added interactive **Per-Hop Historical Intelligence** panel in Desktop Visual Route, `hoptrace-cli` TUI `[2] Trace`, and `hoptrace-cli hop-history` / `hop-compare` commands.
+  - Added consistent **MAD Jitter** (mean absolute difference of consecutive RTT samples), **P50 / P95 latency percentiles**, **sample transparency counters** (`Samples | Successful | Failed | Window` with low-sample indicator when `< 20`), and a clickable **Hop Comparison** table across all hops on the same target.
+  - Added **Period Comparison** mode (`1h`, `24h`, `3d`, `7d`, `30d`, `90d`, `180d`) aligned with tier retention (`2 * period <= retention`) with side-by-side summary cards, aligned comparison chart, and metric delta table (Avg, P95, P50, Jitter, Loss, ASN changes, Samples).
+- **3-Tier Retention Lifecycle & Non-Destructive Downgrade Policy:**
+  - Implemented tiered SQLite rollups (`tcp_ping_rollups_1m`, `route_hop_rollups_1m`, `route_hop_rollups_5m`) covering raw samples (`24h` Free, `7d` Pro, `30d` Corporate), 1-minute aggregates (`7d` / `30d` / `90d`), and 5-minute aggregates, route snapshots, and spike/ASN events (`7d` Free / `90d` Pro / `365d` Corporate).
+  - Enforced visibility gating on license downgrade without immediately purging older SQLite rows, allowing historical access to resume if re-upgraded within retention bounds.
+- **Periodic Background Hop Trace:** Added configurable Periodic Hop Trace scheduler (`2m` / `5m` / `10m` / `15m`) during active Live Monitor in Desktop GUI and `hoptrace-cli` TUI.
+
+### Fixed
+- **Spike (ms) Threshold Persistence:** Persisted `spike_threshold_ms`, monitor interval, and periodic trace settings into SQLite `app_settings` (`get_monitor_preferences` / `save_monitor_preferences`) and `localStorage` so user-configured spike thresholds (such as `150 ms`) no longer revert to `100 ms`.
+- **Snapshot Filters & Drill-Down Context:** Retained snapshot filtering (`query_route_history`) and environment snapshot correlation in `RouteRunDetail`.
 
 ## [1.2.6] - 2026-12-02
+### Fixed
+- **Parallel DNS Comparison Summary (GUI, TUI & CLI):** Updated `summarize_dns_comparison` so failed or timed-out custom DNS resolvers (and full built-in DNS outages) are explicitly reported in `heuristic_summary` instead of displaying `"Tested DNS resolvers responded within normal range."`. Added a `DNS Summary` panel showing `heuristic_summary` and `Fastest` resolver in `hoptrace-cli` TUI `[3] DNS`.
+
 ### Changed
-- **Route Snapshot Drill-Down for Free Tier** enabled within Free tier history window.
+- **Route Snapshot Drill-Down for Free Tier (24h Window):** Enabled `allow_route_drilldown` for Free tier across Desktop GUI and `hoptrace-cli` TUI, strictly scoped to the Free tier's 24-hour (`max_history_hours`) history window in `get_route_history`, `get_route_run_detail`, and TUI `[5] History`, while keeping ASN lookup and route flapping alerts Pro/Corporate-only.
+
+## [1.2.5] - 2026-12-02
+### Fixed
+- **TUI Watchlist Synchronization (Trace, DNS & History):** Fixed `hoptrace-cli` TUI so switching Watchlist targets immediately syncs `[2] Trace` (Visual Route & hop table, with per-target live cache and SQLite last-snapshot fallback), `[3] DNS`, and `[5] History` (target-scoped Route Snapshots, Anomaly Findings, and `Enter` Route Snapshot Drill-Down). Preserved Watchlist selection across live `MonitorTick` re-sorting and updated the snapshot selector hint to `[ / ] Select`.
 
 ## [1.2.4] - 2026-12-02
 ### Changed
-- **Visual Route & MTR Single-Window Serpentine View:** Responsive serpentine multi-row SVG topology in Desktop GUI and wrapped path view in `hoptrace-cli` TUI.
+- **Visual Route & MTR Single-Window Serpentine View (GUI, TUI & CLI):** Redesigned the Desktop **Visual Route & MTR** SVG topology into a responsive serpentine multi-row flow (4–6 hops per row with smooth U-turn connectors and scaled `100%` width) so routes with many hops fit inside a single window view without horizontal scrolling. Added a compact wrapped `Visual Route` flow strip above the hop table in `hoptrace-cli` TUI and a wrapped `Path:` summary in `hoptrace-cli trace`.
+
+### Fixed
+- **Control Bar & `Run Visual Trace` Button Clipping:** Fixed the Advanced mode target control bar layout so `Run Visual Trace` and `Start Live` use `min-h-[44px]` with `whitespace-nowrap` in a dedicated action row, preventing multi-line text clipping on `Run Visual Trace` and restoring full width for `Focused Destination` and `Port` (`443`).
 
 ## [1.2.2] - 2026-12-01
 ### Added
-- **Real-Time Active ISP & ASN Detection** across Desktop GUI, TUI, and CLI.
-- **Interactive 6-Tab Terminal UI (`hoptrace-cli`)** with zero GUI/X11/WebKit dependencies.
+- **Real-Time Active ISP & ASN Detection (Desktop, TUI & CLI):** Added live detection of the currently active upstream ISP and ASN in `<ISP Name> (AS<number>)` format across the Desktop Local Environment strip, `hoptrace-cli` TUI header & `[1] Overview` tab, and `hoptrace-cli env` / `monitor`. Automatically detects real-time ISP switches (such as switching to mobile tethering or another Wi-Fi hotspot) with instant local routing/socket fingerprint invalidation, a `Changed` indicator showing the previous ISP, and automatic route refresh prompts.
+- **Interactive Polar.sh Environment & Organization Config in `hoptrace-cli`:** Upgraded the TUI license modal (`[Shift+L]` / `[Shift+P]`) to a multi-field form matching the Desktop app with `Production (api.polar.sh)` / `Sandbox (sandbox-api.polar.sh)` selector, `Organization ID`, `License Key`, `Device Label`, and optional `Pro` / `Corporate Benefit ID` fields, plus inline `--env` and `--org` flags on `hoptrace-cli license activate`.
+- **Full Desktop Feature Parity in Headless TUI & CLI (Phases 1-3):**
+  - **Polar.sh Licensing & Tier Gating:** Added `[6] Settings & License` tab in TUI (`Shift+L` activate, `Shift+V` re-validate, `Shift+K` deactivate) and `hoptrace-cli license` commands (`status`, `activate`, `validate`, `deactivate`, `polar-config`) with Free/Pro/Corporate tier enforcement and 7-day offline grace.
+  - **Multi-WAN, Spike Analysis & Auto-Trace:** Added Multi-WAN uplink table and explicit `min/avg/max ms` sparkline scale in `[1] Overview`, automatic `classify_spike()` persistence in both TUI and `monitor`, and automatic spike traceroutes with 60s per-target cooldown.
+  - **Trace All, TCP Compare & Custom DNS:** Added `Shift+T` (Trace All), `c` (UDP vs TCP compare toggle), `Shift+D` / `hoptrace-cli custom-dns` management, and `Shift+S` / `hoptrace-cli asn sync` for full offline IPtoASN IPv4 dataset sync.
+  - **Route & Spike History + Drill-Down:** Added `[5] History` tab with time window cycling (`w`), anomaly findings list, and `Enter` Hop-by-Hop Snapshot Drill-Down (`Previous` vs `Current` IP/ASN & RTT) for Pro/Corporate tiers.
+  - **Watchlist Filters, Multi-Format Exports & Storage Maintenance:** Added Issues-first sorting, filter (`f`), search (`/`), pause/resume per target (`p`), interactive Export menu (`e`: HTML, CSV, JSON, Corporate Bundle), Corporate watchlist preset JSON (`hoptrace-cli preset`), ISP profile & plan speed (`Shift+I` / `hoptrace-cli isp`), and SQLite online backup/restore/compact (`Shift+B`/`Shift+C` / `hoptrace-cli backup`).
+
+### Fixed
+- Fixed misleading red `33% loss` labels on healthy hops (such as local gateways with 1-of-3 TTL probe drops) in the **Visual Route & MTR** SVG and table by aligning colors with hop health status, showing fractional `1/3 no reply` counts, adding zero-extra-packet Gateway TCP cross-check and 5-trace drop history in the hop inspector, displaying rolling gateway loss on the Local Gateway card during Live Monitor, and clarifying isolated probe drops in the verdict banner and legend.
+- Fixed non-physical Linux Wi-Fi RSSI readings (such as `-256 dBm` when a driver does not report signal strength) by rejecting values outside `-120..-1 dBm`, and cleaned lowercase registry handles (such as `telkomnet-as-ap - `) from Active ISP display names.
+- Redesigned the `hoptrace-cli` TUI `[1] Overview` tab to replace the unscaled solid sparkline block with a Y-axis-scaled millisecond latency chart (`0..N ms` scale, healthy/spike/failed legend, and non-fusing sample columns), a side-by-side `Recent Probes (UTC)` table with decimal RTTs, and an `Active ISP & Local Link` summary card.
+- Fixed stale destination details in the **Visual Route & MTR** inspector box (`#hop-inspector`) when switching between Basic and Advanced modes or selecting another Watchlist destination, added explicit target host context and keyboard row selection (`Tab`, `Enter`, `Space`) to the MTR hop table, cleared stale verdict/table state when focusing an untraced destination, and prevented in-flight traceroutes from overwriting the screen after focus moves to another target.
+- Updated the Desktop UI top header version badge from `v1.0` to `v1.2`.
+
+## [1.2.1] - 2026-12-01
+### Added
+- **Interactive Terminal UI (TUI) for `hoptrace-cli`:** Running `hoptrace-cli` directly in a terminal (or `hoptrace-cli tui`) now launches an interactive dashboard built with `ratatui` and `crossterm`, with zero GUI/X11/WebKit dependencies.
+- **TUI Dashboard Views & Controls:** Displays live local environment health (Gateway RTT, VPN mode, NIC RX/TX drops, Download/Upload Mbps), a navigable Watchlist sidebar (`↑`/`↓`), real-time latency sparklines (`Overview`), on-demand `Trace & ASN` (`t`), `DNS Compare` (`d`), `VPN & DNS Audit` (`u`), watchlist add/remove modals (`a`/`x`), pause/resume (`Space`), JSON report export (`e`), and clean terminal restoration on exit (`q`/`Esc`/`Ctrl+C`).
+
+## [1.2.0] - 2026-12-01
+### Added
+- **Headless Server CLI (`hoptrace-cli`):** Added a standalone command-line binary built with `--no-default-features` and zero desktop/GUI library dependencies (no WebKitGTK, GTK, AppIndicator, X11, or Wayland). Runs cleanly on headless Ubuntu 22/24, Debian, RHEL, containers, and Windows Server.
+- **Full CLI Diagnostic Suite:** Supports `env` (local gateway, NIC drops, Multi-WAN, VPN), `ping` (TCP 3-way handshake), `dns` (parallel resolver comparison), `trace` (hybrid traceroute with local SQLite ASN lookup), `audit` (read-only VPN & Split-DNS audit), `monitor` (continuous watchlist polling with graceful `Ctrl+C`/`SIGTERM` shutdown and NDJSON streaming), `watchlist` management, and `export` (CSV, JSON, HTML).
+- **Zero-GUI Server Packages in CI:** GitHub Actions now builds and publishes `hoptrace-cli_<version>_amd64.deb` (`Depends: libc6` only), `hoptrace-cli_<version>_linux_amd64.tar.gz`, and `hoptrace-cli_<version>_windows_x64.zip` alongside the desktop installers, with an automated `ldd` check verifying zero GUI linkage.
+
+## [1.1.6] - 2026-12-01
+### Fixed
+- Load `wlanapi.dll` dynamically at runtime via `LoadLibraryExW` on Windows so `hoptrace.exe` launches cleanly on Windows Server without the Wireless LAN Service feature installed.
 
 ## [1.1.5] - 2026-11-30
 ### Added
-- **Multi-WAN Detection & Multi-Sample Gateway Probing** (Single Uplink, Failover Ready, Equal-Cost Load Balancing).
+- **Multi-WAN Detection & Multi-Sample Gateway Probing:** Added zero-admin detection of all active physical default routes on Linux and Windows. Probes all detected uplinks in parallel with multi-sample gateway latency, jitter, and loss measurements.
+- **Load Balancing & Failover Awareness:** Added deterministic classification of OS routing topology, distinguishing Single Uplink, Failover Ready (primary and standby uplinks), and Equal-Cost Load Balancing (multiple physical default routes sharing lowest metric). Includes automatic detection of primary uplink failover or switchover events with clear observation notes.
+- **Uplink Comparison Interface (Basic vs Advanced Mode):** Added a dedicated Multi-WAN & Uplink Comparison panel in Local Health. Basic Mode (Free tier) displays clean cards summarizing interface health, role, and gateway responsiveness. Advanced Mode (Pro and Corporate tiers) unlocks a comprehensive side-by-side comparison table featuring gateway Avg/Min-Max RTT, gateway jitter, probe loss %, adapter health, and live target session metrics recorded during active primary routing.
 
 ## [1.0.0] - 2026-11-29
 ### Added
-- **Master-Detail Workspace UI/UX**, **Built-in SHA-256 Verified Updater**, **System Tray**, and **Database Storage Maintenance**.
+- **Master-Detail Workspace UI/UX Refactor:** Reorganized HopTrace into a clean two-pane workspace with a collapsible **Compact Watchlist Sidebar** on the left (built to scale smoothly to 25+ destinations with live search, `All` / `Issues` status filter, `Issues first` auto-sorting, and a real-time health summary strip) and a focused diagnostic canvas on the right so Verdict, Local Environment, and Diagnostic Tabs stay visible without vertical scrolling.
+- **Smart Automated Visual Tracing for Multi-Target Watchlists:** Added a gentle background trace queue (`concurrency = 2`) with a 1-click **Trace All** button, live progress bar with cancel (`Stop`), automatic baseline tracing of uncached active destinations when starting Live Monitor in `All Active` mode, and per-target spike/outage auto-tracing across the entire Watchlist (with a 60-second per-target cooldown). Each watchlist row displays live trace readiness (`Route ready` / `Tracing...`) and timestamps on the Visual Route view.
+- **High-Contrast Sapphire Focus & Button Palette (Light & Dark Mode):** Introduced a calm, high-contrast Sapphire Cobalt focus palette (`--focus-accent`, `--focus-surface`, `--focus-border`, `--focus-text`) for the selected Watchlist destination, active tabs, and primary action buttons, paired with sharper secondary button borders and `tabular-nums` alignment across Light and Dark modes.
+- **Built-in Application Updater (1-Click Update & SHA-256 Verification):** Added an in-app updater (`src-tauri/src/updater.rs`) that checks official GitHub Releases over HTTPS, displays a header update button when a newer version is published, provides an **Application Updates** card in `Settings & License` with release notes, live download progress bar, pure-Rust FIPS 180-4 SHA-256 verification, platform-smart installation (Windows NSIS/MSI, Linux AppImage in-place replace, Linux `.deb`/`.rpm` installer handoff), and a toggle to disable startup checks on air-gapped corporate machines.
+- **Database Storage Maintenance, 5-Minute Rollups & Safe Local/NAS Backup/Restore (Fase A):** Added 5-minute ping downsampling (`tcp_ping_rollups`), fixed `outages` expiration purging, added configurable Raw Retention (1-30d), Summary Retention (7-365d), and Storage Cap (100-5000 MB) with WAL checkpointing and `VACUUM` optimization in `Settings & License`. Added WAL-safe SQLite Online Backup & Restore with user-configurable **Backup Folder Path** (local or mounted NAS/SMB staged locally first for lock safety), **Open Folder** button, **Keep Last N Backups** auto-pruning, per-backup **Delete** confirmation, optional **Skip IPtoASN cache** slim backups, automatic `pre-restore` rollback snapshots, device license preservation, lightweight **Full Config JSON Export/Import**, and refreshed **Free / Pro / Corporate** tier summary cards matching exact entitlements.
+
+## [0.1.1] - 2026-11-28
+### Added
+- **Feature 4C Enhancements - Probed Destinations, ASN Route Diff & Correlated Analysis:** Added explicit probed destination summaries across **HTML**, **JSON**, and **CSV** reports (with watchlist labels and per-destination metrics), removed duplicate per-finding caveats in favor of a single root/footer caveat, added color-highlighted **ASN Route Change Hop Diff** (`Previous` vs `Current` IP/ASN & `RTT Diff`) sections to HTML and JSON exports, synchronized export time windows across ping/route/DNS/findings with explicit Target & Window selectors inside the Export card, linked **Spike & Outage Findings** directly to **Route Snapshot History** (`findings.route_run_id` + nearest-snapshot fallback), and connected the **Historical Latency Graph** (`uPlot`) with vertical Snapshot Markers, interactive Legend, `Snapshot Markers` toggle, `30d`/`90d` range options, and pinned snapshot callouts.
+- **Tier-Scoped Watchlist & Custom Categories:** Refined active destination limits (**Free = 1**, **Pro = 10**, **Corporate = 25**), expanded Free tier historical window to **8h**, added **Preset + Custom Category** support in the Watchlist (`Free = 2`, `Pro = 5`, `Corporate = 10` custom categories enforced in Rust), unified `Run Visual Trace` button copy across the UI, fixed `uPlot` Light/Dark mode pin alignment and dark-mode drag-to-zoom visibility, and generated desktop bundle icons (`icon.ico`, `icon.icns`, PNG sizes) for Windows and Linux builds.
+- **Feature 4C - 1-Click Evidence Reports & Corporate Tools:** Added Pro/Corporate 1-click exports in the `Route & Spike History` tab for **CSV** (with spreadsheet formula-injection escaping), **JSON**, and **Printable HTML / PDF** (XSS-escaped, including optional local ISP Name & Customer ID and honest-language caveats) behind an explicit pre-export privacy notice. Added Corporate-only **Corporate Diagnostic Bundle** export (host/OS, NIC + VPN adapter specs, gateway profile, watchlist, logs, and anomaly findings) and **Watchlist Target Preset JSON Import/Export**.
+- **Feature 4B - System Tray & Desktop Anomaly Alerts:** Added a native Tauri v2 System Tray icon with `Show / Hide HopTrace`, `Quit HopTrace`, left-click window restore, live tooltip status updates, and optional minimize-to-tray on window close so Live Monitor continues running silently in the background. Added Pro/Corporate desktop anomaly alerts for latency spikes, connection failures/outages, and ASN route changes with configurable cooldown deduplication and a `Send Test Alert` button in `Settings & License`.
+- **Feature 4A - Polar.sh Licensing, Tier Gating & Settings UI:** Added the Rust Polar.sh Customer Portal License Gate (`activate`, `validate`, `deactivate`) with a 7-day offline grace period, SQLite `license_state` persistence, and strict backend + UI tier enforcement across Free, Pro, and Corporate plans (1 active target & 1h history on Free; VPN & DNS Audit, Parallel DNS Comparison, IPtoASN lookup, Route Snapshot Drill-Down, and parallel multi-target watchlist unlocked in Pro/Corporate). Added a new `Settings & License` tab with license activation, Polar.sh Product Config (Production & Sandbox), local-only ISP Name / Customer ID profile management, and a debug-build-only Developer Tier Tester.
+- **Feature 3 - Multi-Destination Watchlist:** Added a SQLite-backed **Destination Watchlist** strip persisted in the `targets` table so users can add, pause/resume, and remove multiple destinations (ERP portal, internal VPN hosts, domestic and international references) with automatic starter targets on first launch. Added parallel `tokio` multi-target live probing (`run_watchlist_monitor_tick`) that shares a single NIC throughput and gateway RTT reading per cycle while resolving per-target split-tunnel VPN routing modes independently. Each watchlist card displays live RTT, Loss %, VPN routing mode, and status (`Healthy`, `Spike`, `Timeout`, `Error`, `Paused`, `Ready`), and clicking any destination immediately focuses its `uPlot` live latency chart, spike callout, and cached Visual Traceroute.
+- **Feature 2 - Bufferbloat Detection, Spike Root-Cause & SQLite Historical Graph:** Added passive real-time NIC throughput calculation (`Download / Upload Mbps` from `/proc/net/dev` on Linux and `GetIfEntry2` on Windows with zero extra network load) and parallel local/VPN gateway RTT probing on each live monitor tick. Added deterministic, honest-language spike root-cause classification (`Bufferbloat / High Bandwidth Load`, `Local Wi-Fi / Router Issue`, `VPN Tunnel Congestion`, and `Upstream ISP / Target Congestion or Route Change`) persisted to SQLite `findings`. Added a SQLite-backed Historical Latency Graph (`uPlot`) with target selector and `1h` / `24h` / `7d` time windows, enriched the `Route & Spike History` table with Trigger (`Spike` peak RTT vs `Manual` vs `VPN Changed`), Traffic Load (`Mbps`), ASN Route Status, and Detected Cause, made every row clickable for hop-by-hop `Previous -> Current` snapshot drill-down, and separated public ASN route-change detection from transient non-ASN transit hop visibility (`*` vs raw IP) to eliminate false-positive route-flapping alerts.
+- **Feature 1 - Generic VPN & DNS Routing Misconfiguration Audit:** Added a read-only, vendor-agnostic VPN and DNS routing audit (`run_vpn_dns_audit`) covering FortiGate, OpenVPN, WireGuard, Cisco AnyConnect, GlobalProtect, Tailscale, Cloudflare WARP, and IPsec/PPP. It inspects configured OS DNS servers against the active IPv4 routing table to detect Missing Split-Tunnel DNS Routes, Local Subnet Overlap / Virtual Bridge Collisions (such as `docker0` or overlapping LANs), Full-Tunnel DNS Leaks, and Unresponsive / Zombie VPN Gateways, persists findings in SQLite, surfaces an automatic alert banner on the dashboard when issues are observed, provides tailored Basic (plain-language next steps) and Advanced (exact prefix evidence, DNS route table, and admin remediation steps) views in the `VPN & DNS Audit` tab, and includes lightweight zero-packet automatic VPN state-change detection with a `Re-run Trace Now` banner above Visual Route.
+- **Dark Mode Form Control Readability:** Fixed native `<select>` and `<input type="number">` rendering in Dark Mode on Linux WebKitGTK by setting `color-scheme` per theme and styling dropdowns with theme-matched backgrounds, text colors, and chevron icons.
+- **Basic vs Advanced Interface Mode & Rate-Limited Hop Clarity:** Added a `[Basic | Advanced]` mode switcher (all features unlocked during development). Basic mode condenses routes into 4-5 plain-language segments (Device, Local Router, VPN Tunnel when active, ISP Network, Destination) without alarming on stealth/rate-limited intermediate routers; Advanced mode retains full per-hop MTR, TCP compare, DNS comparison, and route history while replacing false red loss labels on rate-limited hops with calm amber `probe limited (safe)` indicators.
+- **Visual Traceroute Topology, Multi-Sample MTR & Live `uPlot` Dashboard:** Upgraded Module 4 to multi-sample per-hop probing (Best/Avg/Worst/Loss %/Jitter) with automated Bottleneck vs Probe-Deprioritization classification, built an interactive dynamic SVG Visual Traceroute (with packet-flow speed scaled to RTT, stealth `*` pass-through visualization, and Pause Flow control), added a live `uPlot` latency chart with Auto-Trace on Latency Spike, Route History tab, and Light/Dark theme toggle.
+- **Full IPtoASN Database Sync & Clearer Hop Labels:** Added 1-click local SQLite sync for the full public-domain IPtoASN IPv4 dataset (`ip2asn-v4.tsv.gz`, O(log N) B-tree lookup with strict size caps and atomic rollback), distinguished `Local / Private IP (No ASN)` from uncached public IPs, and labeled TCP-verified final hops as `Dest`.
+- **Module 4 - Hybrid Traceroute, VPN Path Route, Local ASN Lookup & Route Flapping:** Implemented zero-admin wave-parallel Hybrid Traceroute (Linux UDP/TCP `IP_RECVERR` + Windows `IcmpSendEcho` + TCP final-hop verification), local SQLite IP-to-ASN cache (`asn_cache` with IPtoASN TSV parser and offline starter seed), VPN-context-separated Route Signatures with Route Flapping alerts, and an interactive traceroute table in the diagnostic shell.
+- **Module 3 - DNS Comparative Diagnostics:** Implemented pure user-space RFC 1035 UDP/TCP parallel DNS benchmarking comparing System/Local/VPN DNS against Cloudflare (`1.1.1.1`) and Google (`8.8.8.8`), SQLite persistence in `dns_check_logs`, observation-based heuristics, and interactive UI testing card.
+- **Stage 1 Foundation (Tauri v2 + Rust + SQLite + Tailwind CSS):** Created the cross-platform Tauri v2 project skeleton, complete local SQLite schema (TCP ping logs, VPN tunnel snapshots, traceroute hops, local ASN cache, route signatures, and Polar.sh license state), Module 1 (Default Gateway scope, NIC RX/TX drops, Wi-Fi RSSI, read-only user-space VPN detection & VPN gateway probe), Module 2 (unprivileged TCP 3-way handshake ping with jitter/loss stats), and an interactive Stage 1 diagnostic shell.
+- **VPN Diagnostics Specification (Free, Pro & Corporate):** Added automatic user-space VPN detection (`Full-Tunnel` vs `Split-Tunnel`), VPN tunnel gateway quality monitoring (latency, jitter, packet loss), and VPN path route tracing starting from the Free tier, plus VPN On/Off historical comparison and corporate VPN adapter audit reporting in paid tiers.
+- Initial project documentation: `CLAUDE.md`, `SPEC.md`, `SECURITY.md`, `README.md`, and `DECISIONS.md`.
+
+### Changed
+- **Architecture & Tech Stack Unified:** Adopted **Tauri v2 + Rust + SQLite + Tailwind CSS + uPlot** across all project specifications (`SPEC.md`, `DECISIONS.md`, `CLAUDE.md`, `SECURITY.md`, `README.md`) with Polar.sh 3-tier licensing (Free, Pro, Corporate) and zero-admin user-space execution.
