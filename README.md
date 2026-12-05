@@ -1,8 +1,8 @@
 # HopTrace (Free Tier)
 
-> **See where your connection actually slows down — Wi-Fi, router, VPN, DNS, or ISP — without admin rights, bloat, or cloud telemetry.**
+> **See where your connection actually slows down — Wi-Fi, router, VPN, DNS, ISP, or backend app server — without admin rights, bloat, or cloud telemetry.**
 
-**HopTrace** is a lightweight, local-first network diagnostic utility for **Windows 10/11 (x64)**, **Windows Server**, and **Linux (x64)** — available both as a **Desktop App** (Tauri v2 + Rust) and a **Headless Server CLI / Terminal UI (`hoptrace-cli`)** with zero GUI dependencies.
+**HopTrace** (`v2.0.0`) is a lightweight, local-first network and application diagnostic utility for **Windows 10/11 (x64)**, **Windows Server**, and **Linux (x64)** — available both as a **Desktop App** (Tauri v2 + Rust) and a **Headless Server CLI / Terminal UI (`hoptrace-cli`)** with zero GUI dependencies.
 
 ---
 
@@ -19,72 +19,99 @@
 - **Symptom:** Once the corporate VPN connects, ERP systems or internal portals crawl, DNS fails to resolve internal hosts, or traffic leaks to public DNS.
 - **How HopTrace Helps:**
   - Automatically detects active VPNs in **read-only user-space** (`Full-Tunnel` vs `Split-Tunnel via VPN` vs `Split-Tunnel Bypass`) across WireGuard, OpenVPN, FortiClient, Cisco AnyConnect, Tailscale, Cloudflare WARP, and IKEv2.
-  - Measures **VPN Tunnel Gateway quality** (RTT, jitter, packet loss) independently from your physical local router — without consuming your Free-tier destination slot.
+  - Measures **VPN Tunnel Gateway quality** (RTT, jitter, packet loss) independently from your physical local router — without consuming your Free-tier endpoint slots.
   - Separates historical **Route Signatures** by VPN state (`VPN On` vs `VPN Off`) so toggling a VPN never triggers false route-change alerts.
 
 ### 3. "ICMP Ping Is Blocked by Firewalls, Yet Web Apps & ERP Portals Are Slow"
 - **Symptom:** Standard `ping` commands return *Request Timed Out* because enterprise servers or load balancers drop ICMP packets.
 - **How HopTrace Helps:**
   - Uses **unprivileged TCP 3-Way Handshake Probing** (port `443`, `80`, or any custom port) to measure real application-layer reachability through standard firewalls.
-  - Plots live latency charts (`uPlot`) with **Min / Avg / Max**, **Jitter (MAD)**, **Packet Loss %**, and automatic **Outage** tracking.
+  - Plots live latency charts (`uPlot`) with **Min / Avg / Max**, **Jitter (MAD)**, **P50 / P95**, **Packet Loss %**, and automatic **Outage** tracking.
 
-### 4. "Headless Linux Server or Branch Office Link Drops While Working Over SSH"
+### 4. "Is Our Web App / ERP Slow Because of the User's ISP, or Because of the Backend Server?" *(Pro & Corporate)*
+- **Symptom:** Users complain an internal web portal or SaaS app feels slow, even though basic ping looks fine.
+- **How HopTrace Helps:**
+  - **Layer-7 App & Backend Diagnostics** breaks down every HTTP/HTTPS request into **DNS, TCP Connect, TLS Handshake, Server Processing (TTFB), and Content Transfer** and correlates it against Layer-4 network health.
+  - **Interactive Browser Assessment** lets you log in to SSO/MFA web apps inside an isolated incognito window and capture real browser timing metadata (query strings stripped; zero passwords, cookies, or page bodies read).
+
+### 5. "Headless Linux Server or Branch Office Link Drops While Working Over SSH"
 - **Symptom:** No desktop environment (X11/Wayland) is installed on the server, yet you need live visibility into uplink stability and hop-by-hop routing.
 - **How HopTrace Helps:**
-  - `hoptrace-cli` ships as a standalone static binary with zero GUI dependencies, featuring an interactive **6-tab Terminal UI (TUI)** over SSH as well as scriptable CLI commands (`env`, `ping`, `trace`, `monitor`, etc.).
+  - `hoptrace-cli` ships as a standalone static binary with zero GUI dependencies, featuring an interactive **6-tab Terminal UI (TUI)** over SSH as well as scriptable CLI commands (`env`, `ping`, `dns`, `trace`, `audit`, `monitor`, etc.).
 
 ---
 
-## Complete Feature Summary
+## Complete Feature Summary (Implemented in v2.0.0)
 
-### Core Diagnostics (Included in Free Tier)
+### Included in Free Tier
+- **Multi-Destination Watchlist (Up to 3 Destinations):**
+  - Add, edit, pause/resume, remove, and continuously monitor up to **3 active destinations** simultaneously (`All Active` scope supported, minimum interval **60 seconds**, up to **2 custom categories**).
 - **Local Environment & Hardware Health:**
-  - Detects **Default Gateway** scope (Private NAT vs Direct Public IP) and **Multi-WAN** topologies (Single Uplink, Failover Ready, Equal-Cost Load Balancing).
+  - Detects **Default Gateway** scope (Private NAT vs Direct Public IP) and **Multi-WAN** topologies (Single Uplink, Failover Ready, Equal-Cost Load Balancing) with Basic uplink health cards.
   - Reads **NIC RX/TX packet drops**, error counters, and link speed without Administrator/`root` privileges.
-  - Tracks **Wi-Fi Signal Strength (RSSI dBm)** and channel/frequency, with graceful fallback on Ethernet or restricted systems.
-  - Detects your **Active Upstream ISP & ASN** in real time, including automatic ISP-switch alerts (for example, failing over to mobile tethering or a secondary hotspot).
+  - Tracks **Wi-Fi Signal Strength (RSSI dBm)** and channel/frequency, with safe fallback on Ethernet or headless servers.
+  - Detects your **Active Upstream ISP & ASN** in real time, including automatic ISP-switch alerts.
 - **Read-Only VPN Detection & Tunnel Quality:**
   - Detects active VPN interfaces (`tun*`, `tap*`, `wg*`, `tailscale*`, Wintun, OpenVPN, FortiClient, AnyConnect, Cloudflare WARP, IKEv2).
-  - Measures **VPN Tunnel Gateway RTT** in parallel alongside the physical local gateway (does not count toward the Free-tier target limit).
+  - Measures **VPN Tunnel Gateway RTT** in parallel alongside the physical local gateway (does not use a target slot).
 - **TCP 3-Way Handshake Ping & Real-Time Charts:**
-  - Flexible target input: full URL (`https://...`), FQDN, or IPv4/IPv6 with configurable port and interval (down to 1 second).
+  - Flexible target input: full URL (`https://...`), FQDN, or IPv4/IPv6 with configurable port.
   - Live `uPlot` latency graph with **Min / Avg / Max**, **Jitter (MAD)**, **P50 / P95**, **Loss %**, and **Outage** logging.
-  - Supports **Basic Mode** (plain-language health summaries) and **Advanced Mode** (detailed per-hop metrics).
-- **Visual Route & Hybrid Traceroute (MTR):**
-  - Responsive serpentine multi-row **Visual Route** topology in Desktop GUI and wrapped path strip in `hoptrace-cli` TUI, with hop classification (`Private`, `CGNAT`, `Public`, `Dest`, `probe limited (safe)`).
-  - Distinguishes ICMP rate-limited routers (*probe deprioritization*) from genuine network bottlenecks.
-  - **Route Snapshot Drill-Down** included in Free tier within the **24-hour** history window (**8-hour** live window & **7-day** local SQLite retention).
+- **Basic Visual Route, Hybrid Traceroute (MTR) & 7-Day Hop History:**
+  - Responsive serpentine multi-row **Visual Route** topology in Desktop GUI and wrapped path strip in `hoptrace-cli` TUI, with hop classification (`Private`, `CGNAT`, `Public`, `Dest`, `probe limited (safe)`) and 3-sample TCP fallback probing on the final destination.
+  - **7-day** local SQLite retention (24h raw samples, 7d 1-minute & 5-minute rollups), **Route Snapshot Drill-Down**, and **Per-Hop Historical Intelligence** with period comparison (`1h`, `24h`, `3d`).
+- **Parallel DNS Comparison & Basic VPN/DNS Audit:**
+  - Compares System/VPN DNS against `1.1.1.1` and `8.8.8.8` (plus up to **1 custom DNS resolver** in Free) and runs basic read-only VPN/DNS health checks.
 - **Deterministic Honest-Language Heuristics:**
-  - Classifies latency spike causes (**Bufferbloat**, **Local Wi-Fi/Router**, **VPN Tunnel Congestion**, or **Upstream ISP/Target**) using measured evidence — never speculative blame.
-- **Headless Server CLI & TUI (`hoptrace-cli`):**
-  - Interactive 6-tab terminal dashboard and non-interactive CLI subcommands for servers and automation.
+  - Classifies latency spikes (**Bufferbloat**, **Local Wi-Fi/Router**, **VPN Tunnel Congestion**, or **Upstream ISP/Target**) based strictly on measured evidence.
+- **Basic Historical Reports:**
+  - Export **Printable HTML / Save as PDF** reports from your local diagnostic history.
+- **Headless Server CLI & 6-Tab TUI (`hoptrace-cli`):**
+  - Static zero-GUI binary for Linux servers and Windows Server.
 - **Built-in Safe Updater:**
-  - Checks official GitHub Releases over HTTPS with **SHA-256** checksum verification (can be disabled for air-gapped environments).
+  - Checks official GitHub Releases over HTTPS with **SHA-256** checksum verification (disableable for air-gapped machines).
 
 ### Additional Capabilities in Pro & Corporate Tiers
-- **Multi-Target Watchlist & Custom Categories:** Monitor up to **10 active destinations** (Pro) or **25 destinations** (Corporate) in parallel (Free: 1 active destination, up to 2 custom categories).
-- **Parallel DNS Comparison & VPN/DNS Routing Audit:** Benchmark System/VPN DNS against `1.1.1.1` and `8.8.8.8`, and audit *Split-Tunnel DNS*, *Local Subnet / `docker0` Overlaps*, *Full-Tunnel DNS Leaks*, and *Zombie VPN Gateways*.
-- **Full IPtoASN Offline Lookup & Route Flapping Alerts:** Sync the full offline IPtoASN SQLite database and get alerted when upstream ASN paths change.
-- **Per-Hop Historical Intelligence & Period Comparison:** Inspect historical hop trends and compare periods side-by-side (up to **90 days** in Pro / **365 days** in Corporate).
-- **System Tray Background Alerts:** Automatic desktop notifications for latency spikes, outages, and ASN route changes.
-- **1-Click Evidence Reports & Corporate Tools:** Export **CSV** (formula-injection safe), **JSON**, **Printable HTML/PDF** (XSS-escaped), plus **Corporate Diagnostic Bundles** and **Watchlist Preset JSON** sync.
+- **Layer-7 App & Backend Diagnostics (v2.0.0):**
+  - **HTTP/HTTPS Phase Timing Engine:** Measures DNS, TCP Connect, TLS Handshake, Server Processing (TTFB), and Content Transfer (with same-host redirect tracking up to 5 hops).
+  - **ISP vs Backend Correlation & Access-Mode Comparison:** Separates network/ISP latency from slow application backends and compares access paths (e.g., Direct vs VPN).
+  - **Interactive Browser Assessment (Desktop):** Isolated incognito WebviewWindow with Reload Page, Access Mode tags, same-origin iframe scanning, and static-only capture warnings — capturing only sanitized `PerformanceResourceTiming` / `NavigationTiming` metadata (query strings stripped; zero passwords, cookies, tokens, or page bodies read).
+  - **Zero-Leak Host-Locked Auth & Ephemeral Mini Login Window:** Isolated SSO/MFA login window with zero IPC permissions; optional credentials stay strictly host-locked in RAM (or optional OS Keychain) and are never written to SQLite, logs, or exports.
+  - **OS CPU/RAM Resource Guard & Sequential Scheduler:** Automatically blocks/pauses heavy interactive or background probes when host CPU/RAM reaches 85%.
+  - **Dual-Audience Evidence Reports:** Dedicated App & Backend Diagnostics modal with `uPlot` charts and local-timestamped (`DD-MM-YYYY HH:MM:SS`) evidence exports.
+- **Advanced Mode & Faster Polling:** Full per-hop MTR table, UDP vs TCP compare, Multi-WAN side-by-side comparison table, and monitoring intervals down to **1 second**.
+- **Expanded Watchlist & Custom Resolvers:** Up to **10 active destinations** & **5 custom categories** (Pro), or **25 active destinations** & **10 custom categories** (Corporate), plus up to **10 custom DNS resolvers**.
+- **Full IPtoASN Offline Sync, Route Flapping Alerts & Snapshot Filters:** Sync the full offline IPtoASN database, detect ASN path changes, and filter route history by trigger/status/VPN context.
+- **Full VPN & DNS Routing Audit:** Deep inspection for *Missing Split-Tunnel DNS Routes*, *Local Subnet / `docker0` Overlaps*, *Full-Tunnel DNS Leaks*, and *Zombie VPN Gateways*.
+- **Long-Term Retention & Period Comparison:** **90 days** retention & `1h`–`30d` period compare (Pro), or **365 days** retention & `1h`–`180d` period compare (Corporate), with non-destructive downgrade gating.
+- **System Tray Background Alerts:** Native desktop notifications for latency spikes, outages, and ASN route changes.
+- **Full Export Suite & Corporate Tools:** 1-click **CSV** (formula-injection safe), **JSON**, and **Printable HTML/PDF** (Pro/Corporate), plus **Corporate Diagnostic Bundle** and **Watchlist Preset JSON Import/Export** (Corporate).
 
 ---
 
-## Free Tier vs Pro vs Corporate
+## Editions Comparison: Free vs Pro vs Corporate
 
-| Capability | Free | Pro (up to 2 devices) | Corporate (5+ devices) |
+| Capability | Free | Pro | Corporate |
 | :--- | :--- | :--- | :--- |
-| **Active monitored destinations** | 1 destination | Up to 10 destinations | Up to 25 destinations |
+| **Devices / Seats per license key** | Unlimited personal use | **Up to 2 devices** per key | **5 / 10 / 25+ seats** (1 seat = 1 active device) |
+| **Active monitored destinations** | Up to 3 (3 endpoint slots) | Up to 10 (unlimited slots) | Up to 25 (unlimited slots) |
+| **Minimum monitoring interval** | 60 seconds | 1 second | 1 second |
 | **Gateway & VPN tunnel probes** | Included (no slot used) | Included | Included |
 | **Custom target categories** | Up to 2 | Up to 5 | Up to 10 |
-| **Local gateway, NIC & Wi-Fi health** | Included | Included | Included |
-| **TCP ping graph & history window** | Up to 8 hours | Up to 90 days | Up to 365 days |
-| **Local SQLite data retention** | 7 days | 90 days | 365 days |
-| **Traceroute & route snapshots** | Hop IP, RTT & 24h drill-down | Full ASN lookup, drill-down & route-change alerts | Full ASN lookup, drill-down & route-change alerts |
-| **Parallel DNS comparison & VPN/DNS audit** | Locked | Included | Included |
+| **Custom DNS resolvers** | Up to 1 | Up to 10 | Up to 10 |
+| **Interface Mode** | Basic Mode | Basic + Advanced Mode | Basic + Advanced Mode |
+| **Local SQLite retention** | 7 days (24h raw) | 90 days (7d raw) | 365 days (30d raw) |
+| **Per-hop Period Comparison** | `1h`, `24h`, `3d` | `1h`, `24h`, `3d`, `7d`, `30d` | `1h` up to `180d` |
+| **Traceroute & Route Snapshots** | Basic Visual Route & 7d drill-down | Full IPtoASN, Route Flapping alerts & Snapshot filters | Full IPtoASN, Route Flapping alerts & Snapshot filters |
+| **Parallel DNS & VPN/DNS Audit** | Parallel DNS + Basic Audit | Full Parallel DNS + Full VPN/DNS Audit | Full Parallel DNS + Full VPN/DNS Audit |
+| **Layer-7 App & Backend Diagnostics** | Locked | Included (HTTP/TLS, Correlation & Interactive Browser) | Included (HTTP/TLS, Correlation & Interactive Browser) |
 | **System tray background alerts** | Manual minimize | Included | Included |
-| **Diagnostic exports & team presets** | Locked | CSV, JSON & Printable HTML report | Pro exports, Corporate bundle & JSON preset sync |
+| **Reports & Team Presets** | Basic Printable HTML / PDF | CSV, JSON, Printable HTML/PDF & App Evidence Report | All Pro exports + Corporate Diagnostic Bundle & Preset JSON |
+
+### How Licensing Works (Pro vs Corporate)
+Paid licenses are validated in the Rust backend via Polar.sh with a **7-day offline grace period**:
+- **Pro (1–2 devices per license key):** Each Pro license key can be activated on **up to 2 devices at the same time** (for example, your laptop and your desktop). You can deactivate an old machine anytime inside `Settings & License` (or `hoptrace-cli license deactivate`) to transfer the slot to a new device. It does *not* restrict an email account from purchasing additional keys if needed.
+- **Corporate (5 / 10 / 25+ seats):** Designed for **IT teams, helpdesks, and organizations** needing multi-machine deployment under centralized billing. **1 Seat = 1 Active Device** (e.g., a 5-seat pack activates up to 5 workstations or servers; 10 seats = 10 devices; 25+ seats = 25 or more devices). In addition to higher seat capacity, Corporate unlocks **25 active destinations**, **365-day retention**, **180-day period comparison**, the **Corporate Diagnostic Bundle**, and **Watchlist Preset JSON** for standardizing configurations across teams and branch offices.
 
 ---
 
@@ -98,7 +125,7 @@
    - **Fedora / RHEL / openSUSE (x64):** `HopTrace-<version>-1.x86_64.rpm`
 2. Verify the installer checksum against `SHA256SUMS-windows.txt` or `SHA256SUMS-linux.txt` before running it.
 3. Launch as a **Standard User** (no Administrator / UAC prompt or `sudo` required).
-4. Enter a destination to monitor (e.g., `1.1.1.1`, `portal.company.com`, or `https://example.com`) and click **Start Live** or **Run Visual Trace**.
+4. Add up to 3 destinations in Free tier (e.g., `1.1.1.1`, `portal.company.com`, or `https://example.com`) and click **Start Live** or **Run Visual Trace**.
 
 ### Headless CLI & Terminal UI (`hoptrace-cli`)
 Ideal for headless Linux servers or remote troubleshooting over SSH:
@@ -113,11 +140,14 @@ hoptrace-cli env
 # Measure TCP 3-way handshake latency & jitter (port 443)
 hoptrace-cli ping 1.1.1.1 --port 443 --count 4
 
+# Compare System/VPN DNS against Cloudflare & Google
+hoptrace-cli dns example.com
+
 # Run a hop-by-hop hybrid traceroute
 hoptrace-cli trace 1.1.1.1 --max-hops 20
 
 # Stream continuous watchlist monitoring as NDJSON
-hoptrace-cli monitor --interval 10 --json
+hoptrace-cli monitor --interval 60 --json
 ```
 
 ---
@@ -125,8 +155,8 @@ hoptrace-cli monitor --interval 10 --json
 ## Security & Privacy Guarantees
 
 - **Zero Privilege Escalation:** Runs strictly as a standard user with no Windows UAC/Administrator prompts and no Linux `root`/`sudo`.
-- **Strictly Read-Only:** Never modifies OS routing tables, DNS settings, firewall rules, registry keys, or VPN configurations.
+- **Strictly Read-Only Network Diagnostics:** Never modifies OS routing tables, DNS settings, firewall rules, registry keys, or VPN configurations.
 - **Local-First Storage:** All diagnostic history is stored locally in SQLite on your machine. No user accounts and no background telemetry.
-- **No Credential or Payload Inspection:** Never reads VPN passwords, private keys, certificates, config tokens, or traffic payloads.
+- **Zero-Leak Credential & Privacy Model:** Never reads VPN credentials, private keys, or traffic payloads. Optional Layer-7 auth credentials (Pro/Corporate) are strictly host-locked in RAM (or optional OS Keychain) and never written to SQLite, logs, or exports.
 
 See [SECURITY.md](./SECURITY.md) for the full security model and complete list of network requests made by the application.

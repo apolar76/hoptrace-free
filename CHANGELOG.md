@@ -2,6 +2,22 @@
 
 All notable public changes to HopTrace are listed here. Format based on Keep a Changelog; versions follow SemVer.
 
+## [2.0.0] - 2026-12-05
+### Added
+- **Layer-7 App & Backend Diagnostics (Pro & Corporate):**
+  - Added HTTP/HTTPS phase timing engine (DNS, TCP Connect, TLS Handshake, Server Processing / TTFB, Content Transfer, same-host redirects up to 5 hops) and deterministic **ISP vs Backend** correlation.
+  - Added **Interactive Browser Assessment** (isolated incognito WebviewWindow with Reload Page, Access Mode tag, same-origin iframe scanning, static-only capture warning, and sanitized `PerformanceResourceTiming` / `NavigationTiming` metadata with query strings stripped).
+  - Added **Zero-Leak Host-Locked Credential Store** and **Ephemeral Mini Login Window** (zero IPC permissions) for SSO/MFA web apps.
+  - Added **OS CPU/RAM Resource Guard** (85% safety threshold) and sequential Layer-7 background probe scheduler.
+  - Added **App & Backend Diagnostics** pop-up modal with `uPlot` charts, SQLite rollups/comparison queries, and dual-audience evidence report export (`DD-MM-YYYY HH:MM:SS` local timestamps).
+
+## [1.5.6] - 2026-12-05
+### Changed
+- **Free Tier Capability Alignment:**
+  - Increased Free tier **Endpoint slots** and **Active continuous monitoring** from `1` to `3` (`All Active` scope included).
+  - Set Free tier **Monitoring interval** minimum to **60 seconds** across Desktop GUI, CLI, and TUI.
+  - Aligned Free tier with **7-day** Per-Hop Historical Intelligence, limited Period Comparison (`1h`, `24h`, `3d`), Parallel DNS comparison (1 custom DNS resolver), basic VPN/DNS audit, and basic Printable HTML / Save as PDF reports.
+
 ## [1.5.4] - 2026-12-04
 ### Changed
 - **Destination TCP Fallback Multi-Sample Probing:** Updated final TCP fallback probing to send 3 TCP handshake samples when primary traceroute does not reach the target, enabling end-to-end `Best/Avg/Worst`, `Jitter (MAD)`, `P50`, and sample loss metrics.
@@ -21,7 +37,7 @@ All notable public changes to HopTrace are listed here. Format based on Keep a C
 
 ## [1.2.6] - 2026-12-02
 ### Changed
-- **Route Snapshot Drill-Down for Free Tier (24h Window):** Enabled Route Snapshot Drill-Down for Free tier users within the 24-hour history window.
+- **Route Snapshot Drill-Down for Free Tier** enabled within Free tier history window.
 
 ## [1.2.4] - 2026-12-02
 ### Changed
