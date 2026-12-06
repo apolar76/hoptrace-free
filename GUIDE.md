@@ -86,10 +86,12 @@ Open the **App & Backend Diagnostics** modal from the dashboard to separate netw
 
 `hoptrace-cli` is a static binary with zero GUI dependencies, built for SSH sessions, Linux servers, Docker hosts, and Windows Server.
 
+> **Note:** `hoptrace-cli` follows the same Free, Pro, and Corporate license tiers, including Layer-7 HTTP/API App & Backend probes (`[7] App` tab and `hoptrace-cli app-probe` on Pro/Corporate). **Interactive Browser Assessment** requires the Desktop GUI.
+
 ### Interactive TUI Dashboard
-Run `hoptrace-cli` with no arguments to open the 6-tab Terminal UI:
-- **Tabs (`1`–`6` or `Tab`):** `[1] Overview`, `[2] Trace`, `[3] DNS`, `[4] Audit`, `[5] History`, `[6] Settings`
-- **Common Keys:** `↑`/`↓` select watchlist target, `a`/`x` add/remove target, `Space` pause/resume, `t` run trace, `d` DNS check, `u` VPN/DNS audit, `e` export report, `Shift+L` license modal, `q` quit cleanly.
+Run `hoptrace-cli` with no arguments to open the 7-tab Terminal UI:
+- **Tabs (`1`–`7` or `Tab`):** `[1] Overview`, `[2] Trace`, `[3] DNS`, `[4] Audit`, `[5] History`, `[6] Settings`, `[7] App`
+- **Common Keys:** `↑`/`↓` select watchlist target, `a`/`x` add/remove target, `Space` pause/resume, `t` run trace, `d` DNS check, `u` VPN/DNS audit, `o` App & Backend probe (`E` edit URL/method, `w` history window on `[7] App`), `e` export report, `Shift+L` license modal, `q` quit cleanly.
 
 ### Non-Interactive Commands
 ```bash
@@ -100,6 +102,7 @@ hoptrace-cli trace 1.1.1.1 --max-hops 20                      # Hybrid tracerout
 hoptrace-cli hop-history example.com --hours 24               # Per-hop historical stats
 hoptrace-cli hop-compare example.com --period 24h             # Period-over-period hop comparison
 hoptrace-cli audit                                            # Read-only VPN & Split-DNS audit
+hoptrace-cli app-probe https://api.example.com --json         # Layer-7 HTTP/API probe (Pro/Corporate)
 hoptrace-cli monitor --interval 10 --json                     # Continuous watchlist monitor (NDJSON)
 hoptrace-cli watchlist list                                   # Manage watchlist targets
 hoptrace-cli export --format json --hours 24 --output out.json

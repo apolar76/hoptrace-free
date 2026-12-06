@@ -37,8 +37,8 @@ See the [User Guide](GUIDE.md) for a complete walkthrough of all tabs, diagnosti
 - **TCP Ping, Bufferbloat & Spike Root-Cause:** Measures TCP 3-way handshake latency, jitter, and loss on ports 80/443 (works even when ICMP is blocked). Correlates passive NIC throughput (Download/Upload Mbps) with gateway, VPN, and target RTT to distinguish bufferbloat, local Wi-Fi/router issues, VPN congestion, and upstream ISP spikes.
 - **Visual Traceroute, Local ASN & Per-Hop History:** Runs multi-sample hybrid MTR traceroutes with offline SQLite IPtoASN lookup, serpentine visual topology, P50/P95 latency, MAD jitter, period-over-period comparison, and route-change alerts without false positives from rate-limited hops.
 - **Parallel DNS Comparison:** Benchmarks your System/VPN DNS and custom resolvers in parallel against Cloudflare (`1.1.1.1`) and Google (`8.8.8.8`).
-- **App & Backend Diagnostics (Layer-7, Pro & Corporate):** Breaks down HTTP timing (`DNS`, `TCP`, `TLS`, `TTFB / Server Wait`, `Download`) to separate network latency from slow application servers. Includes an Interactive Browser Assessment window to record real XHR/fetch/page timings behind login sessions without storing credentials in plain logs.
-- **Headless Server CLI & TUI (`hoptrace-cli`):** Full interactive 6-tab Terminal UI over SSH plus scriptable non-interactive commands (`env`, `ping`, `dns`, `trace`, `audit`, `monitor`, `export`) compiled as a static binary with zero desktop dependencies.
+- **App & Backend Diagnostics (Layer-7, Pro & Corporate):** Breaks down HTTP timing (`DNS`, `TCP`, `TLS`, `TTFB / Server Wait`, `Download`) to separate network latency from slow application servers in both Desktop GUI and `hoptrace-cli` / TUI. Includes an Interactive Browser Assessment window (Desktop GUI only) to record real XHR/fetch/page timings behind login sessions without storing credentials in plain logs.
+- **Headless Server CLI & TUI (`hoptrace-cli`):** Full interactive 7-tab Terminal UI over SSH plus scriptable non-interactive commands (`env`, `ping`, `dns`, `trace`, `audit`, `app-probe`, `monitor`, `export`) compiled as a static binary with zero desktop dependencies. Follows the same Free, Pro, and Corporate tiers (Layer-7 HTTP/API probes run in CLI/TUI; Interactive Browser Assessment requires the Desktop GUI).
 
 ## Editions (Free, Pro & Corporate)
 
@@ -57,7 +57,7 @@ See the [User Guide](GUIDE.md) for a complete walkthrough of all tabs, diagnosti
 | History retention (Raw / 1m / 5m rollup) | 24h / 7d / 7d | 7d / 30d / 90d | 30d / 90d / 365d |
 | Per-hop period comparison | 1h, 24h, 3d | Up to 30d | Up to 180d |
 | Visual Route, ASN lookup & flapping alerts | Basic route & 7d drill-down | Full ASN, filters & route-change alerts | Full ASN, filters & route-change alerts |
-| App & Backend Diagnostics (Layer-7 + Browser) | Locked | Included | Included |
+| App & Backend Diagnostics (Layer-7 in Desktop & CLI/TUI; Browser Assessment Desktop GUI only) | Locked | Included | Included |
 | System tray silent mode & desktop alerts | Manual minimize | Included | Included |
 | Reports & team deployment | Basic Printable HTML/PDF | CSV, JSON & full HTML/PDF evidence reports | All Pro exports + Corporate Bundle & JSON presets |
 
@@ -67,7 +67,7 @@ See the [User Guide](GUIDE.md) for a complete walkthrough of all tabs, diagnosti
 # Install on Debian / Ubuntu headless servers (zero GUI dependencies)
 sudo dpkg -i hoptrace-cli_<version>_amd64.deb
 
-# Launch the interactive 6-tab TUI dashboard over SSH
+# Launch the interactive 7-tab TUI dashboard over SSH
 hoptrace-cli
 
 # Or run non-interactive commands
@@ -76,6 +76,7 @@ hoptrace-cli ping 1.1.1.1 --port 443 --count 4
 hoptrace-cli dns example.com
 hoptrace-cli trace 1.1.1.1 --max-hops 20
 hoptrace-cli audit
+hoptrace-cli app-probe https://api.example.com --json
 hoptrace-cli monitor --interval 10 --json
 hoptrace-cli export --format json --hours 24 --output report.json
 ```

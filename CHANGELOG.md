@@ -1,6 +1,15 @@
 # Changelog
 All notable changes are listed here. Format based on Keep a Changelog; versions follow SemVer.
 
+## [2.2.4] - 2026-12-07
+### Added
+- **Layer-7 App & Backend Diagnostics in Headless CLI & TUI (`hoptrace-cli`):**
+  - Added `[7] App` tab to the interactive `hoptrace-cli` TUI (Pro & Corporate) showing HTTP stage breakdowns (`DNS`, `TCP`, `TLS`, `Server Wait / TTFB`, `Download`), network-vs-backend correlation verdicts, URL/method configuration modal (`[E]`), and SQLite App historical summaries (`[w]`).
+  - Added the non-interactive `hoptrace-cli app-probe <url>` subcommand with `--method GET|HEAD`, `--timeout-ms`, `--bearer`, `--header`, and `--json` support.
+
+### Changed
+- **Version & Documentation Alignment (`v2.2.4`):** Synchronized Desktop and CLI/TUI versions to `v2.2.4`, and clarified across `README.md`, `GUIDE.md`, and landing pages that Layer-7 HTTP/API diagnostics run on both Desktop and headless CLI/TUI while Interactive Browser Assessment requires the Desktop GUI.
+
 ## [2.2.0] - 2026-12-06
 ### Fixed
 - **Multi-Target VPN Change Detection in Route & Spike History:** Updated `pollVpnStateChange()` to enqueue `vpn_change` traces across all active watchlist targets when `All Active` scope is enabled (instead of only tracing the focused target), isolated VPN change cooldown from spike cooldown, upgraded queued periodic/auto jobs when a VPN change occurs, and added a single transient retry for VPN tunnel interface bring-up.
