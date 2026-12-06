@@ -1,6 +1,10 @@
 # Changelog
 All notable changes are listed here. Format based on Keep a Changelog; versions follow SemVer.
 
+## [2.2.0] - 2026-12-06
+### Fixed
+- **Multi-Target VPN Change Detection in Route & Spike History:** Updated `pollVpnStateChange()` to enqueue `vpn_change` traces across all active watchlist targets when `All Active` scope is enabled (instead of only tracing the focused target), isolated VPN change cooldown from spike cooldown, upgraded queued periodic/auto jobs when a VPN change occurs, and added a single transient retry for VPN tunnel interface bring-up.
+
 ## [2.1.0] - 2026-12-06
 ### Changed
 - **Reliable Secret Embedding in CI:** Added `cargo:rerun-if-env-changed` directives in `build.rs` for Polar.sh and license seal environment variables so cached CI builds always recompile when secrets change, plus debug-only runtime env fallback for local testing.
