@@ -1,0 +1,1449 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HopTrace | Local-First Network &amp; App Latency Diagnostics</title>
+  <meta name="description" content="Local-first network and application latency diagnostics for Windows 10/11, Windows Server, and Linux (x64). Zero admin privileges, read-only diagnostics, desktop GUI and headless CLI/TUI.">
+  <meta name="theme-color" content="#f3f6fa">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg-canvas: #f3f6fa;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eaf0f7;
+      --border-subtle: #cbd5e1;
+      --border-strong: #64748b;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --accent-teal: #0f766e;
+      --accent-teal-soft: #e6f7f5;
+      --action-primary: #1d4ed8;
+      --action-primary-hover: #1e40af;
+      --action-primary-text: #ffffff;
+      --focus-ring: #1d4ed8;
+      --ok-text: #065f46;
+      --ok-bg: #ecfdf5;
+      --warn-text: #92400e;
+      --warn-bg: #fffbeb;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-elevated: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --container-max: 70rem;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-canvas: #0b1120;
+      --bg-surface: #131d31;
+      --bg-subtle: #1c2942;
+      --border-subtle: #2a3a56;
+      --border-strong: #64748b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --accent-teal: #2dd4bf;
+      --accent-teal-soft: #0b3534;
+      --action-primary: #2563eb;
+      --action-primary-hover: #3b82f6;
+      --action-primary-text: #ffffff;
+      --focus-ring: #60a5fa;
+      --ok-text: #6ee7b7;
+      --ok-bg: #064e3b;
+      --warn-text: #fde68a;
+      --warn-bg: #451a03;
+      --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 5rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 1rem;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a[href],
+    button:not(:disabled),
+    summary {
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 0.75rem;
+      top: -100%;
+      z-index: 100;
+      padding: 0.625rem 1rem;
+      background: var(--action-primary);
+      color: var(--action-primary-text);
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      top: 0.75rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      padding-inline: 1rem;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding-inline: 1.5rem;
+      }
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 4rem;
+      padding-block: 0.5rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      color: var(--text-primary);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.125rem;
+      letter-spacing: -0.02em;
+      min-height: 2.75rem;
+      align-items: center;
+    }
+
+    .brand-version {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent-teal);
+      background: var(--accent-teal-soft);
+      padding: 0.125rem 0.45rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .nav-desktop {
+      display: none;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding: 0.5rem 0.75rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-subtle);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 2.75rem;
+      padding: 0.625rem 1.125rem;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      line-height: 1.25;
+      text-decoration: none;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--action-primary);
+      color: var(--action-primary-text);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--action-primary-hover);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .btn-secondary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-quiet {
+      background-color: transparent;
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+      padding-inline: 0.75rem;
+      font-size: 0.875rem;
+    }
+
+    .btn-quiet:hover {
+      background-color: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .header-cta {
+      display: none;
+    }
+
+    .mobile-menu-btn {
+      display: inline-flex;
+    }
+
+    .mobile-nav {
+      border-top: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      padding-block: 0.75rem 1rem;
+    }
+
+    .mobile-nav[hidden] {
+      display: none;
+    }
+
+    .mobile-nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .mobile-nav-list a {
+      display: flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding: 0.5rem 0.75rem;
+      color: var(--text-primary);
+      text-decoration: none;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+    }
+
+    .mobile-nav-list a:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    @media (min-width: 820px) {
+      .nav-desktop {
+        display: flex;
+      }
+      .header-cta {
+        display: inline-flex;
+      }
+      .mobile-menu-btn,
+      .mobile-nav {
+        display: none !important;
+      }
+    }
+
+    /* Hero */
+    .hero {
+      padding-block: 2.5rem 3rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    @media (min-width: 900px) {
+      .hero {
+        padding-block: 4.25rem 4.75rem;
+      }
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .hero-grid {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: 3rem;
+        align-items: center;
+      }
+    }
+
+    .hero-title {
+      margin: 0 0 1rem;
+      font-size: clamp(1.875rem, 3.8vw, 2.75rem);
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .hero-lead {
+      margin: 0 0 1.5rem;
+      font-size: clamp(1rem, 1.5vw, 1.125rem);
+      color: var(--text-secondary);
+      max-width: 38rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .hero-facts li {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .fact-mark {
+      width: 0.45rem;
+      height: 0.45rem;
+      border-radius: 2px;
+      background-color: var(--accent-teal);
+      flex-shrink: 0;
+    }
+
+    /* Diagnostic Path Instrument Panel (Identity Motif) */
+    .path-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-elevated);
+      overflow: hidden;
+    }
+
+    .path-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.875rem 1.125rem;
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .path-panel-meta {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--accent-teal);
+      font-size: 0.75rem;
+    }
+
+    .hop-list {
+      list-style: none;
+      margin: 0;
+      padding: 0.75rem 1.125rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+    }
+
+    .hop-item {
+      display: grid;
+      grid-template-columns: 2.25rem minmax(0, 1fr);
+      gap: 0.75rem;
+      align-items: start;
+      padding: 0.625rem 0.75rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-canvas);
+    }
+
+    .hop-index {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent-teal);
+      background-color: var(--accent-teal-soft);
+      text-align: center;
+      padding: 0.25rem 0;
+      border-radius: var(--radius-sm);
+    }
+
+    .hop-name {
+      margin: 0;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .hop-detail {
+      margin: 0.15rem 0 0;
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+
+    /* Sections */
+    .section {
+      padding-block: 3rem;
+    }
+
+    @media (min-width: 900px) {
+      .section {
+        padding-block: 4.5rem;
+      }
+    }
+
+    .section-alt {
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .section-head {
+      max-width: 44rem;
+      margin-bottom: 2rem;
+    }
+
+    .section-title {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.45rem, 2.6vw, 2rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      font-weight: 750;
+    }
+
+    .section-desc {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 1rem;
+    }
+
+    /* Diagnostics: Lead highlights + structured specs (varied rhythm) */
+    .lead-features {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (min-width: 768px) {
+      .lead-features {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .lead-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .lead-tag {
+      display: inline-block;
+      margin-bottom: 0.625rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent-teal);
+      background-color: var(--accent-teal-soft);
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .lead-card h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1.1875rem;
+      line-height: 1.3;
+    }
+
+    .lead-card p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.9375rem;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem 2rem;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 1.75rem;
+    }
+
+    @media (min-width: 680px) {
+      .spec-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .spec-item h3 {
+      margin: 0 0 0.35rem;
+      font-size: 1.0625rem;
+      font-weight: 700;
+    }
+
+    .spec-item p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.9375rem;
+    }
+
+    /* Headless CLI / TUI Band */
+    .cli-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    @media (min-width: 860px) {
+      .cli-grid {
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        gap: 2.5rem;
+      }
+    }
+
+    .cli-bullets {
+      margin: 1rem 0 0;
+      padding-left: 1.25rem;
+      color: var(--text-secondary);
+      font-size: 0.9375rem;
+    }
+
+    .cli-bullets li + li {
+      margin-top: 0.45rem;
+    }
+
+    .code-box {
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .code-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.5rem 0.75rem 0.5rem 1rem;
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .code-box pre {
+      margin: 0;
+      padding: 1rem;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.875rem;
+      line-height: 1.65;
+      color: var(--text-primary);
+    }
+
+    .copy-status {
+      font-size: 0.8125rem;
+      color: var(--ok-text);
+      font-weight: 600;
+    }
+
+    /* Editions & Pricing */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (min-width: 720px) {
+      .pricing-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .tier-card {
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .tier-card-pro {
+      border: 2px solid var(--action-primary);
+      box-shadow: var(--shadow-elevated);
+    }
+
+    .tier-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .tier-name {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 750;
+    }
+
+    .tier-price {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .tier-price-note {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-align: right;
+    }
+
+    .tier-summary {
+      margin: 0 0 1.25rem;
+      color: var(--text-secondary);
+      font-size: 0.9375rem;
+    }
+
+    .tier-list {
+      list-style: none;
+      margin: 0 0 1.5rem;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 0.9375rem;
+      flex: 1;
+    }
+
+    .tier-list li {
+      position: relative;
+      padding-left: 1.125rem;
+    }
+
+    .tier-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.55rem;
+      width: 0.4rem;
+      height: 0.4rem;
+      border-radius: 2px;
+      background-color: var(--accent-teal);
+    }
+
+    .corp-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 1.25rem 1.5rem;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      margin-bottom: 2.25rem;
+    }
+
+    @media (min-width: 720px) {
+      .corp-bar {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    .corp-bar h3 {
+      margin: 0 0 0.25rem;
+      font-size: 1.0625rem;
+    }
+
+    .corp-bar p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.9375rem;
+    }
+
+    /* Comparison Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+    }
+
+    .compare-table {
+      width: 100%;
+      min-width: 38rem;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+    }
+
+    .compare-table thead th {
+      background-color: var(--bg-subtle);
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .compare-table tbody tr:last-child th,
+    .compare-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .compare-table tbody th {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .compare-table td {
+      color: var(--text-secondary);
+    }
+
+    /* Privacy & Verification */
+    .trust-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 768px) {
+      .trust-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .trust-item {
+      padding: 1.25rem;
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .trust-item h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1rem;
+    }
+
+    .trust-item p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .notice-box {
+      margin-top: 1.5rem;
+      padding: 1.125rem 1.25rem;
+      border-radius: var(--radius-md);
+      background-color: var(--warn-bg);
+      border: 1px solid var(--border-subtle);
+      color: var(--warn-text);
+      font-size: 0.9rem;
+    }
+
+    .notice-box strong {
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .notice-box code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.825rem;
+      word-break: break-word;
+    }
+
+    /* Footer */
+    .site-footer {
+      padding-block: 2rem 2.5rem;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    @media (min-width: 720px) {
+      .footer-inner {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .footer-links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      color: var(--text-primary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .footer-links a:hover {
+      color: var(--action-primary);
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" id="top">
+        <span>HopTrace</span>
+        <span class="brand-version tabular-nums">v2.0.2</span>
+      </a>
+
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        <a class="nav-link" href="#diagnostics">Diagnostics</a>
+        <a class="nav-link" href="#cli">Server CLI &amp; TUI</a>
+        <a class="nav-link" href="#editions">Editions &amp; Pricing</a>
+        <a class="nav-link" href="#privacy">Privacy &amp; Checksums</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="btn btn-quiet"
+          id="theme-toggle"
+          aria-pressed="false"
+          aria-label="Switch to dark theme"
+        >
+          Dark mode
+        </button>
+
+        <a
+          class="btn btn-primary header-cta"
+          href="https://github.com/apolar76/hoptrace-free/releases/latest"
+          rel="noopener noreferrer"
+        >
+          Download Free
+        </a>
+
+        <button
+          type="button"
+          class="btn btn-quiet mobile-menu-btn"
+          id="mobile-menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+        >
+          Menu
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+      <div class="container">
+        <ul class="mobile-nav-list">
+          <li><a href="#diagnostics">Diagnostics</a></li>
+          <li><a href="#cli">Server CLI &amp; TUI</a></li>
+          <li><a href="#editions">Editions &amp; Pricing</a></li>
+          <li><a href="#privacy">Privacy &amp; Checksums</a></li>
+          <li>
+            <a href="https://github.com/apolar76/hoptrace-free/releases/latest" rel="noopener noreferrer">
+              Download Free (GitHub Releases)
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <h1 class="hero-title">Pinpoint where network and app slowdowns actually happen.</h1>
+          <p class="hero-lead">
+            HopTrace is a local-first latency diagnostic tool for Windows 10/11, Windows Server, and Linux (x64).
+            Separate Wi-Fi drops, bufferbloat, VPN routing issues, ISP hop changes, DNS delays, and slow web or ERP backends without Administrator or root access.
+          </p>
+
+          <div class="hero-actions">
+            <a
+              class="btn btn-primary"
+              href="https://github.com/apolar76/hoptrace-free/releases/latest"
+              rel="noopener noreferrer"
+            >
+              Download Free for Windows &amp; Linux
+            </a>
+            <a class="btn btn-secondary" href="#editions">
+              Compare Free &amp; Pro
+            </a>
+          </div>
+
+          <ul class="hero-facts">
+            <li><span class="fact-mark" aria-hidden="true"></span>No UAC, no sudo, read-only probes</li>
+            <li><span class="fact-mark" aria-hidden="true"></span>Local SQLite storage, no telemetry</li>
+            <li><span class="fact-mark" aria-hidden="true"></span>Desktop GUI + headless SSH TUI</li>
+          </ul>
+        </div>
+
+        <aside class="path-panel" aria-label="Five diagnostic layers covered by HopTrace">
+          <div class="path-panel-head">
+            <span>End-to-End Diagnostic Chain</span>
+            <span class="path-panel-meta">User-space only</span>
+          </div>
+          <ol class="hop-list">
+            <li class="hop-item">
+              <span class="hop-index tabular-nums">L1</span>
+              <div>
+                <p class="hop-name">Local Link, Wi-Fi &amp; Multi-WAN</p>
+                <p class="hop-detail">Default gateway RTT, NIC RX/TX drops, Wi-Fi RSSI/channel, passive Mbps load, active ISP/ASN.</p>
+              </div>
+            </li>
+            <li class="hop-item">
+              <span class="hop-index tabular-nums">L2</span>
+              <div>
+                <p class="hop-name">VPN Tunnel &amp; Split-DNS Audit</p>
+                <p class="hop-detail">Full-tunnel vs split-tunnel detection, subnet overlaps (docker0/VM), missing DNS routes, DNS leaks.</p>
+              </div>
+            </li>
+            <li class="hop-item">
+              <span class="hop-index tabular-nums">L3</span>
+              <div>
+                <p class="hop-name">Hybrid MTR Traceroute &amp; Offline ASN</p>
+                <p class="hop-detail">Per-hop P50/P95 latency, MAD jitter, offline IPtoASN lookup, route-change alerts without false positives.</p>
+              </div>
+            </li>
+            <li class="hop-item">
+              <span class="hop-index tabular-nums">L4</span>
+              <div>
+                <p class="hop-name">Parallel DNS Comparison</p>
+                <p class="hop-detail">Benchmarks System/VPN DNS and custom resolvers side by side against Cloudflare 1.1.1.1 and Google 8.8.8.8.</p>
+              </div>
+            </li>
+            <li class="hop-item">
+              <span class="hop-index tabular-nums">L7</span>
+              <div>
+                <p class="hop-name">App &amp; Backend Diagnostics (Pro)</p>
+                <p class="hop-detail">DNS, TCP, TLS, TTFB/Server Wait, and Download breakdown plus interactive browser XHR/fetch assessment.</p>
+              </div>
+            </li>
+          </ol>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="diagnostics">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title">What HopTrace Diagnoses</h2>
+          <p class="section-desc">
+            Built for remote workers, support engineers, sysadmins, and IT teams who need concrete evidence instead of guessing between Wi-Fi, VPN, ISP, and server teams.
+          </p>
+        </div>
+
+        <div class="lead-features">
+          <article class="lead-card">
+            <span class="lead-tag">Pro &amp; Corporate</span>
+            <h3>App &amp; Backend Diagnostics (Layer-7 + Browser)</h3>
+            <p>
+              Breaks down HTTP requests into DNS, TCP connect, TLS handshake, TTFB (Server Wait), and Download stages so you can tell network latency apart from a slow ERP or web backend. Includes an Interactive Browser Assessment window to record real XHR, fetch, and page timings behind login sessions without writing credentials to plain logs.
+            </p>
+          </article>
+
+          <article class="lead-card">
+            <span class="lead-tag">Free (Basic) &amp; Pro (Full)</span>
+            <h3>Vendor-Agnostic VPN &amp; Split-DNS Audit</h3>
+            <p>
+              Inspects OS routing tables and virtual adapters in read-only user space across WireGuard, OpenVPN, FortiClient, Cisco AnyConnect, GlobalProtect, Tailscale, and IPsec. Flags missing split-tunnel DNS routes, local subnet overlaps such as docker0 or VM bridges, stalled VPN gateways, and full-tunnel DNS leaks.
+            </p>
+          </article>
+        </div>
+
+        <div class="spec-grid">
+          <div class="spec-item">
+            <h3>TCP Ping, Bufferbloat &amp; Spike Root-Cause</h3>
+            <p>
+              Measures TCP 3-way handshake RTT, jitter, and loss on ports 80/443 (works even when ICMP ping is blocked). Correlates passive NIC throughput (Download/Upload Mbps) with gateway, VPN, and target RTT to distinguish bufferbloat from Wi-Fi, VPN, or upstream ISP spikes.
+            </p>
+          </div>
+
+          <div class="spec-item">
+            <h3>Visual Traceroute &amp; Per-Hop History</h3>
+            <p>
+              Runs multi-sample hybrid MTR traceroutes with an offline SQLite IPtoASN database, serpentine topology view, period-over-period comparisons, and ASN route-change alerts that filter out rate-limited intermediate hops.
+            </p>
+          </div>
+
+          <div class="spec-item">
+            <h3>Parallel Multi-Destination Watchlist</h3>
+            <p>
+              Monitors multiple destinations concurrently while sharing a single NIC throughput and gateway reading per tick. Evaluates split-tunnel VPN routing per target and auto-captures routes on latency spikes or outages.
+            </p>
+          </div>
+
+          <div class="spec-item">
+            <h3>Evidence Reports &amp; WAL-Safe SQLite Backups</h3>
+            <p>
+              Exports Printable HTML/PDF reports (Basic in Free; full evidence reports plus CSV and JSON in Pro) with optional ISP Name and Customer ID, alongside online SQLite backup/restore and automatic 1m/5m rollups.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="cli">
+      <div class="container cli-grid">
+        <div>
+          <h2 class="section-title">Headless Server CLI &amp; TUI</h2>
+          <p class="section-desc">
+            Run the exact same diagnostic engine on headless Linux servers and Windows Server over SSH with zero GUI library dependencies.
+          </p>
+          <ul class="cli-bullets">
+            <li>Interactive 6-tab Terminal UI (<code>hoptrace-cli</code>) over SSH.</li>
+            <li>Static musl Linux packages (<code>.deb</code>, <code>.rpm</code>, <code>.tar.gz</code>) and Windows Server <code>.zip</code>.</li>
+            <li>Scriptable non-interactive subcommands with <code>--json</code> output for cron jobs and incident exports.</li>
+          </ul>
+        </div>
+
+        <div class="code-box">
+          <div class="code-box-head">
+            <span>hoptrace-cli quick start</span>
+            <div>
+              <span class="copy-status" id="copy-status" role="status" aria-live="polite"></span>
+              <button type="button" class="btn btn-quiet" id="copy-cli-btn">Copy commands</button>
+            </div>
+          </div>
+          <pre id="cli-commands"><code># Launch interactive 6-tab TUI dashboard over SSH
+hoptrace-cli
+
+# Or run scriptable non-interactive diagnostics
+hoptrace-cli env
+hoptrace-cli ping 1.1.1.1 --port 443 --count 4
+hoptrace-cli dns example.com
+hoptrace-cli trace 1.1.1.1 --max-hops 20
+hoptrace-cli audit
+hoptrace-cli monitor --interval 10 --json
+hoptrace-cli export --format json --hours 24 --output report.json</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="editions">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title">Editions &amp; Pricing</h2>
+          <p class="section-desc">
+            Start with the Free edition immediately with no account required. Upgrade to Pro with a one-time license key delivered via Polar.sh.
+          </p>
+        </div>
+
+        <div class="pricing-grid">
+          <article class="tier-card">
+            <div class="tier-header">
+              <h3 class="tier-name">Free</h3>
+              <div>
+                <span class="tier-price tabular-nums">$0</span>
+                <span class="tier-price-note">No account required</span>
+              </div>
+            </div>
+            <p class="tier-summary">
+              Full local-first diagnostics for everyday troubleshooting on Windows and Linux.
+            </p>
+            <ul class="tier-list">
+              <li>Up to 3 active monitored destinations (60s minimum interval)</li>
+              <li>Local link, Multi-WAN, Wi-Fi &amp; VPN detection</li>
+              <li>Parallel DNS comparison (1 custom DNS resolver)</li>
+              <li>Basic VPN &amp; Split-DNS routing audit</li>
+              <li>7-day rollup history &amp; basic printable HTML/PDF report</li>
+            </ul>
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/apolar76/hoptrace-free/releases/latest"
+              rel="noopener noreferrer"
+            >
+              Download Free Edition
+            </a>
+          </article>
+
+          <article class="tier-card tier-card-pro">
+            <div class="tier-header">
+              <h3 class="tier-name">Pro</h3>
+              <div>
+                <!-- TODO: Adjust price if you choose a different USD amount in Polar.sh -->
+                <span class="tier-price tabular-nums">$29</span>
+                <span class="tier-price-note">One-time purchase, up to 2 devices</span>
+              </div>
+            </div>
+            <p class="tier-summary">
+              For support engineers, sysadmins, and power users needing Layer-7 app timing, 1-second polling, and long-term evidence reports.
+            </p>
+            <ul class="tier-list">
+              <li>Up to 10 active destinations (unlimited slots, 1s minimum interval)</li>
+              <li>App &amp; Backend Diagnostics (Layer-7 HTTP breakdown + Browser Assessment)</li>
+              <li>Full VPN &amp; Split-DNS audit with remediation steps</li>
+              <li>Full offline IPtoASN enrichment, route-change alerts &amp; 90-day history</li>
+              <li>System tray silent alerts, CSV/JSON &amp; full HTML/PDF evidence reports</li>
+              <li>7-day offline grace period, manage activations via Polar.sh</li>
+            </ul>
+            <!-- TODO: Replace mailto link below with your Polar.sh Checkout URL once your Polar.sh product is approved -->
+            <a
+              class="btn btn-primary"
+              href="mailto:crong10sept@gmail.com?subject=HopTrace%20Pro%20License%20Purchase"
+            >
+              Buy HopTrace Pro via Polar.sh
+            </a>
+          </article>
+        </div>
+
+        <div class="corp-bar">
+          <div>
+            <h3>Corporate (5+ seats, On Request)</h3>
+            <p>
+              For IT teams and branch offices needing up to 25 active destinations, 365-day history retention, 180-day hop comparison, preset JSON deployment, and Corporate Diagnostic Bundles. Email support on business days.
+            </p>
+          </div>
+          <a
+            class="btn btn-secondary"
+            href="mailto:crong10sept@gmail.com?subject=HopTrace%20Corporate%20Licensing%20Inquiry"
+          >
+            Request Corporate Quote
+          </a>
+        </div>
+
+        <div class="table-wrap" role="region" aria-label="Feature comparison table" tabindex="0">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col">Capability</th>
+                <th scope="col">Free</th>
+                <th scope="col">Pro (up to 2 devices)</th>
+                <th scope="col">Corporate (5+ seats, on request)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Active monitored destinations</th>
+                <td>Up to 3 (3 slots)</td>
+                <td>Up to 10 (unlimited slots)</td>
+                <td>Up to 25 (unlimited slots)</td>
+              </tr>
+              <tr>
+                <th scope="row">Minimum monitoring interval</th>
+                <td>60 seconds</td>
+                <td>1 second</td>
+                <td>1 second</td>
+              </tr>
+              <tr>
+                <th scope="row">Custom target categories</th>
+                <td>Up to 2</td>
+                <td>Up to 5</td>
+                <td>Up to 10</td>
+              </tr>
+              <tr>
+                <th scope="row">Local link, Multi-WAN &amp; VPN detection</th>
+                <td>Included</td>
+                <td>Included</td>
+                <td>Included</td>
+              </tr>
+              <tr>
+                <th scope="row">Parallel DNS comparison</th>
+                <td>Included (1 custom DNS)</td>
+                <td>Included (10 custom DNS)</td>
+                <td>Included (10 custom DNS)</td>
+              </tr>
+              <tr>
+                <th scope="row">VPN &amp; Split-DNS routing audit</th>
+                <td>Basic audit</td>
+                <td>Full audit &amp; remediation</td>
+                <td>Full audit &amp; remediation</td>
+              </tr>
+              <tr>
+                <th scope="row">History retention (Raw / 1m / 5m rollup)</th>
+                <td>24h / 7d / 7d</td>
+                <td>7d / 30d / 90d</td>
+                <td>30d / 90d / 365d</td>
+              </tr>
+              <tr>
+                <th scope="row">Per-hop period comparison</th>
+                <td>1h, 24h, 3d</td>
+                <td>Up to 30d</td>
+                <td>Up to 180d</td>
+              </tr>
+              <tr>
+                <th scope="row">Visual Route, ASN lookup &amp; flapping alerts</th>
+                <td>Basic route &amp; 7d drill-down</td>
+                <td>Full ASN, filters &amp; route-change alerts</td>
+                <td>Full ASN, filters &amp; route-change alerts</td>
+              </tr>
+              <tr>
+                <th scope="row">App &amp; Backend Diagnostics (Layer-7 + Browser)</th>
+                <td>Locked</td>
+                <td>Included</td>
+                <td>Included</td>
+              </tr>
+              <tr>
+                <th scope="row">System tray silent mode &amp; desktop alerts</th>
+                <td>Manual minimize</td>
+                <td>Included</td>
+                <td>Included</td>
+              </tr>
+              <tr>
+                <th scope="row">Reports &amp; team deployment</th>
+                <td>Basic Printable HTML/PDF</td>
+                <td>CSV, JSON &amp; full HTML/PDF evidence reports</td>
+                <td>All Pro exports + Corporate Bundle &amp; JSON presets</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="privacy">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title">Permissions, Privacy &amp; Checksum Verification</h2>
+          <p class="section-desc">
+            Designed to run safely on locked-down corporate laptops and production servers.
+          </p>
+        </div>
+
+        <div class="trust-grid">
+          <div class="trust-item">
+            <h3>Zero Admin / Zero Root</h3>
+            <p>
+              Runs entirely in standard user space on Windows 10/11, Windows Server, and Linux (x64) without UAC prompts or <code>sudo</code>.
+            </p>
+          </div>
+          <div class="trust-item">
+            <h3>Strict Read-Only Diagnostics</h3>
+            <p>
+              Never modifies routing tables, DNS settings, firewall rules, registry keys, or VPN configurations, and never reads packet payloads or VPN credentials.
+            </p>
+          </div>
+          <div class="trust-item">
+            <h3>Local-First Storage</h3>
+            <p>
+              All diagnostic history stays in your local SQLite database. Outbound traffic occurs only for targets you monitor, optional IPtoASN sync, GitHub release update checks, and Polar.sh license verification when a paid key is active.
+            </p>
+          </div>
+        </div>
+
+        <div class="notice-box">
+          <strong>Windows SmartScreen &amp; SHA-256 Checksum Notice</strong>
+          Current Windows installers (<code>.exe</code> / <code>.msi</code>) are not yet signed with a paid EV Code Signing Certificate, so Windows SmartScreen may show an "Unknown publisher" warning on first launch. Always verify the release file against <code>SHA256SUMS-windows.txt</code> or <code>SHA256SUMS-linux.txt</code> from GitHub Releases before running:
+          <code>Get-FileHash .\HopTrace_2.0.2_x64-setup.exe -Algorithm SHA256</code> (Windows) or <code>sha256sum -c SHA256SUMS-linux.txt --ignore-missing</code> (Linux).
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>HopTrace</strong> (v2.0.2) &middot; Local-first network and application latency diagnostics.
+      </div>
+      <ul class="footer-links">
+        <li><a href="https://github.com/apolar76/hoptrace-free/releases/latest" rel="noopener noreferrer">GitHub Releases</a></li>
+        <li><a href="https://github.com/apolar76/hoptrace-free/blob/main/GUIDE.md" rel="noopener noreferrer">User Guide</a></li>
+        <li><a href="mailto:crong10sept@gmail.com">Support: crong10sept@gmail.com</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const themeBtn = document.getElementById("theme-toggle");
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+
+      function applyTheme(theme) {
+        root.setAttribute("data-theme", theme);
+        const isDark = theme === "dark";
+        themeBtn.setAttribute("aria-pressed", String(isDark));
+        themeBtn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+        themeBtn.textContent = isDark ? "Light mode" : "Dark mode";
+        if (metaTheme) {
+          metaTheme.setAttribute("content", isDark ? "#0b1120" : "#f3f6fa");
+        }
+      }
+
+      const savedTheme = (() => {
+        try {
+          return localStorage.getItem("hoptrace-site-theme");
+        } catch {
+          return null;
+        }
+      })();
+
+      if (savedTheme === "dark" || savedTheme === "light") {
+        applyTheme(savedTheme);
+      } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        applyTheme("dark");
+      }
+
+      themeBtn.addEventListener("click", () => {
+        const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try {
+          localStorage.setItem("hoptrace-site-theme", next);
+        } catch {
+          /* ignore storage errors */
+        }
+      });
+
+      const menuBtn = document.getElementById("mobile-menu-toggle");
+      const mobileNav = document.getElementById("mobile-nav");
+
+      function setMenuOpen(open) {
+        menuBtn.setAttribute("aria-expanded", String(open));
+        mobileNav.hidden = !open;
+        menuBtn.textContent = open ? "Close" : "Menu";
+      }
+
+      menuBtn.addEventListener("click", () => {
+        setMenuOpen(mobileNav.hidden);
+      });
+
+      mobileNav.addEventListener("click", (event) => {
+        if (event.target.closest("a")) {
+          setMenuOpen(false);
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !mobileNav.hidden) {
+          setMenuOpen(false);
+          menuBtn.focus();
+        }
+      });
+
+      const copyBtn = document.getElementById("copy-cli-btn");
+      const copyStatus = document.getElementById("copy-status");
+      const cliCode = document.getElementById("cli-commands");
+
+      copyBtn.addEventListener("click", async () => {
+        const text = cliCode ? cliCode.textContent.trim() : "";
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          copyStatus.textContent = "Copied";
+        } catch {
+          copyStatus.textContent = "Select and copy manually";
+        }
+        window.setTimeout(() => {
+          copyStatus.textContent = "";
+        }, 2500);
+      });
+    })();
+  </script>
+</body>
+</html>
