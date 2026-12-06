@@ -1,6 +1,10 @@
 # Changelog
 All notable changes are listed here. Format based on Keep a Changelog; versions follow SemVer.
 
+## [2.1.0] - 2026-12-06
+### Changed
+- **Reliable Secret Embedding in CI:** Added `cargo:rerun-if-env-changed` directives in `build.rs` for Polar.sh and license seal environment variables so cached CI builds always recompile when secrets change, plus debug-only runtime env fallback for local testing.
+
 ## [2.0.6] - 2026-12-06
 ### Changed
 - **Release CI Secrets:** Forwarded `HOPTRACE_POLAR_ORG_ID`, `HOPTRACE_POLAR_PRO_BENEFIT_ID`, `HOPTRACE_POLAR_CORP_BENEFIT_ID`, and `HOPTRACE_LICENSE_SEAL_SECRET` from GitHub Actions Secrets into release builds.
