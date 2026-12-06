@@ -4,6 +4,10 @@ Local-first network and application latency diagnostics for Windows 10/11, Windo
 
 HopTrace helps remote workers, support engineers, sysadmins, and IT teams pinpoint where slowdowns happen: Wi-Fi or LAN links, NIC packet drops, Multi-WAN uplinks, active VPN tunnels, DNS resolvers, ISP routing hops, or slow web/ERP backends. Runs as a standard user with no Administrator/UAC prompts and no `root`/`sudo`.
 
+![HopTrace Pro Walkthrough](assets/hero-demo.gif)
+
+> **[Live Landing Page](https://apolar76.github.io/hoptrace-free/)** · **[Interactive 7-Slide Presentation Deck](https://apolar76.github.io/hoptrace-free/deck.html)**
+
 ## Download
 
 Get the latest desktop installers and headless server binaries from the [Releases page](https://github.com/apolar76/hoptrace-free/releases/latest):

@@ -340,8 +340,8 @@
 
     @media (min-width: 900px) {
       .hero-grid {
-        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-        gap: 3rem;
+        grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+        gap: 2.5rem;
         align-items: center;
       }
     }
@@ -420,6 +420,35 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       color: var(--accent-teal);
       font-size: 0.75rem;
+    }
+
+    .hero-video {
+      display: block;
+      width: 100%;
+      height: auto;
+      background-color: #0b1120;
+    }
+
+    .path-panel-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 1.125rem;
+      background-color: var(--bg-subtle);
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+
+    .path-panel-foot a {
+      color: var(--action-primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .path-panel-foot a:hover {
+      text-decoration: underline;
     }
 
     .hop-list {
@@ -906,7 +935,7 @@
     <div class="container header-inner">
       <a class="brand" href="#top" id="top">
         <span>HopTrace</span>
-        <span class="brand-version tabular-nums">v2.0.2</span>
+        <span class="brand-version tabular-nums">v2.2.0</span>
       </a>
 
       <nav class="nav-desktop" aria-label="Primary navigation">
@@ -985,6 +1014,9 @@
             <a class="btn btn-secondary" href="#editions">
               Compare Free &amp; Pro
             </a>
+            <a class="btn btn-secondary" href="deck.html">
+              Presentation Deck
+            </a>
           </div>
 
           <ul class="hero-facts">
@@ -994,49 +1026,31 @@
           </ul>
         </div>
 
-        <aside class="path-panel" aria-label="Five diagnostic layers covered by HopTrace">
+        <figure class="path-panel" style="margin:0;" aria-label="HopTrace Pro 20-second product walkthrough">
           <div class="path-panel-head">
-            <span>End-to-End Diagnostic Chain</span>
-            <span class="path-panel-meta">User-space only</span>
+            <span>HopTrace Pro Walkthrough</span>
+            <span class="path-panel-meta">20s · 5 Watchlist Targets</span>
           </div>
-          <ol class="hop-list">
-            <li class="hop-item">
-              <span class="hop-index tabular-nums">L1</span>
-              <div>
-                <p class="hop-name">Local Link, Wi-Fi &amp; Multi-WAN</p>
-                <p class="hop-detail">Default gateway RTT, NIC RX/TX drops, Wi-Fi RSSI/channel, passive Mbps load, active ISP/ASN.</p>
-              </div>
-            </li>
-            <li class="hop-item">
-              <span class="hop-index tabular-nums">L2</span>
-              <div>
-                <p class="hop-name">VPN Tunnel &amp; Split-DNS Audit</p>
-                <p class="hop-detail">Full-tunnel vs split-tunnel detection, subnet overlaps (docker0/VM), missing DNS routes, DNS leaks.</p>
-              </div>
-            </li>
-            <li class="hop-item">
-              <span class="hop-index tabular-nums">L3</span>
-              <div>
-                <p class="hop-name">Hybrid MTR Traceroute &amp; Offline ASN</p>
-                <p class="hop-detail">Per-hop P50/P95 latency, MAD jitter, offline IPtoASN lookup, route-change alerts without false positives.</p>
-              </div>
-            </li>
-            <li class="hop-item">
-              <span class="hop-index tabular-nums">L4</span>
-              <div>
-                <p class="hop-name">Parallel DNS Comparison</p>
-                <p class="hop-detail">Benchmarks System/VPN DNS and custom resolvers side by side against Cloudflare 1.1.1.1 and Google 8.8.8.8.</p>
-              </div>
-            </li>
-            <li class="hop-item">
-              <span class="hop-index tabular-nums">L7</span>
-              <div>
-                <p class="hop-name">App &amp; Backend Diagnostics (Pro)</p>
-                <p class="hop-detail">DNS, TCP, TLS, TTFB/Server Wait, and Download breakdown plus interactive browser XHR/fetch assessment.</p>
-              </div>
-            </li>
-          </ol>
-        </aside>
+          <video
+            class="hero-video"
+            autoplay
+            muted
+            loop
+            playsinline
+            controls
+            poster="assets/hero-poster.png"
+            width="1280"
+            height="760"
+          >
+            <source src="assets/hero-demo.webm" type="video/webm">
+            <source src="assets/hero-demo.mp4" type="video/mp4">
+            <img src="assets/hero-demo.gif" alt="HopTrace Pro walkthrough showing Live Watchlist, Layer-7 TTFB breakdown, Visual Route MTR, and VPN Split-DNS audit">
+          </video>
+          <figcaption class="path-panel-foot">
+            <span>1s Pro monitoring, Layer-7 TTFB, MTR &amp; VPN audit</span>
+            <a href="deck.html">Open 7-Slide Deck</a>
+          </figcaption>
+        </figure>
       </div>
     </section>
 
@@ -1349,7 +1363,7 @@ hoptrace-cli export --format json --hours 24 --output report.json</code></pre>
   <footer class="site-footer">
     <div class="container footer-inner">
       <div>
-        <strong>HopTrace</strong> (v2.0.2) &middot; Local-first network and application latency diagnostics.
+        <strong>HopTrace</strong> (v2.2.0) &middot; Local-first network and application latency diagnostics.
       </div>
       <ul class="footer-links">
         <li><a href="https://github.com/apolar76/hoptrace-free/releases/latest" rel="noopener noreferrer">GitHub Releases</a></li>

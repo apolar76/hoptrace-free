@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HopTrace Pro &amp; Corporate Presentation Deck</title>
+  <style>
+    :root {
+      --bg-canvas: #0b1120;
+      --bg-surface: #131d31;
+      --bg-subtle: #1c2942;
+      --border: #2a3a56;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --teal: #2dd4bf;
+      --teal-bg: #0b3534;
+      --blue: #3b82f6;
+      --blue-bg: #172554;
+      --amber: #fbbf24;
+      --amber-bg: #451a03;
+      --red: #f87171;
+      --green: #34d399;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      overflow: hidden;
+    }
+
+    .deck-shell {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    .deck-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1.5rem;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.875rem;
+    }
+
+    .deck-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .pill {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      color: var(--teal);
+      background: var(--teal-bg);
+    }
+
+    .pill-blue {
+      color: #93c5fd;
+      background: var(--blue-bg);
+    }
+
+    .pill-amber {
+      color: var(--amber);
+      background: var(--amber-bg);
+    }
+
+    .deck-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn:hover { background: #263656; }
+    .btn-primary { background: var(--blue); border-color: var(--blue); }
+    .btn-primary:hover { background: #2563eb; }
+
+    .slides-viewport {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem 2rem;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 72rem;
+      min-height: 36rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2.5rem 3rem;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .slide.active { display: flex; }
+
+    .slide-kicker {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--teal);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin: 0 0 0.5rem;
+    }
+
+    .slide h1, .slide h2 {
+      margin: 0 0 0.75rem;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .slide h1 { font-size: clamp(2rem, 3.6vw, 3rem); }
+    .slide h2 { font-size: clamp(1.5rem, 2.5vw, 2.15rem); }
+
+    .lead {
+      font-size: 1.125rem;
+      color: var(--text-secondary);
+      max-width: 48rem;
+      margin: 0 0 1.75rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem 1.25rem;
+    }
+
+    .card h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1.05rem;
+      color: var(--text-primary);
+    }
+
+    .card p, .card li {
+      margin: 0;
+      font-size: 0.925rem;
+      color: var(--text-secondary);
+    }
+
+    .card ul {
+      margin: 0.5rem 0 0;
+      padding-left: 1.15rem;
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 0.65rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th { background: var(--bg-subtle); font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--teal);
+      font-size: 0.85em;
+    }
+
+    .waterfall {
+      display: grid;
+      gap: 0.65rem;
+      margin-top: 0.75rem;
+    }
+
+    .wf-row {
+      display: grid;
+      grid-template-columns: 10rem 1fr 5rem;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.875rem;
+    }
+
+    .wf-track {
+      height: 1.25rem;
+      background: var(--bg-canvas);
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .wf-fill { height: 100%; border-radius: 3px; }
+
+    .deck-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1.5rem;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 4px;
+      background: var(--bg-subtle);
+      border-radius: 2px;
+      margin-inline: 1.5rem;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--teal);
+      width: 14.28%;
+      transition: width 0.2s ease;
+    }
+
+    .media-frame {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg-canvas);
+    }
+
+    .media-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .slide { padding: 1.5rem; min-height: auto; }
+      body { overflow: auto; }
+      .deck-shell { height: auto; min-height: 100vh; }
+    }
+
+    @media print {
+      @page { size: landscape; margin: 0.4in; }
+      body { background: #0b1120; overflow: visible; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .deck-topbar, .deck-footer { display: none !important; }
+      .slides-viewport { display: block; padding: 0; }
+      .slide {
+        display: flex !important;
+        page-break-after: always;
+        break-after: page;
+        margin-bottom: 1rem;
+        box-shadow: none;
+        min-height: 92vh;
+      }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-shell">
+    <header class="deck-topbar">
+      <div class="deck-brand">
+        <span>HopTrace</span>
+        <span class="pill">v2.2.0</span>
+        <span class="pill pill-blue">Pro &amp; Corporate Deck</span>
+      </div>
+      <div class="deck-actions">
+        <a class="btn" href="index.html">Back to Landing Page</a>
+        <button class="btn" type="button" onclick="window.print()">Export PDF</button>
+        <button class="btn" type="button" id="btn-prev">Prev</button>
+        <button class="btn btn-primary" type="button" id="btn-next">Next</button>
+      </div>
+    </header>
+
+    <main class="slides-viewport">
+      <!-- Slide 1 -->
+      <section class="slide active" aria-label="Slide 1: Title">
+        <div>
+          <p class="slide-kicker">01 · Product Overview</p>
+          <h1>Pinpoint where network and app slowdowns actually happen.</h1>
+          <p class="lead">
+            HopTrace is a local-first latency diagnostic tool for Windows 10/11, Windows Server, and Linux (x64).
+            It separates Wi-Fi drops, bufferbloat, VPN routing issues, ISP hop changes, DNS delays, and slow backends with zero admin privileges.
+          </p>
+          <div class="grid-3">
+            <div class="card">
+              <h3>Zero Admin / Zero Root</h3>
+              <p>Runs in user space with no UAC prompts and no sudo. Strictly read-only diagnostics.</p>
+            </div>
+            <div class="card">
+              <h3>Local-First SQLite</h3>
+              <p>Stores diagnostic history locally with WAL-safe backup. No user accounts and no telemetry.</p>
+            </div>
+            <div class="card">
+              <h3>Desktop GUI &amp; SSH TUI</h3>
+              <p>Native desktop app plus static musl <code>hoptrace-cli</code> binary for headless servers.</p>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; color:var(--text-muted); font-size:0.875rem;">
+          <span>Free Edition · Pro (up to 2 devices) · Corporate (5+ seats)</span>
+          <span>Use Left / Right arrow keys to navigate</span>
+        </div>
+      </section>
+
+      <!-- Slide 2 -->
+      <section class="slide" aria-label="Slide 2: The Problem">
+        <div>
+          <p class="slide-kicker">02 · The Operational Problem</p>
+          <h2>Stop guessing between Wi-Fi, VPN, ISP, and server teams.</h2>
+          <p class="lead">
+            When an ERP portal or cloud API slows down, standard ping tools cannot isolate the failing layer.
+          </p>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Why Legacy Tools Fall Short</h3>
+              <ul>
+                <li>ICMP ping is often blocked by cloud firewalls.</li>
+                <li>Single-target ping hides local Wi-Fi or bufferbloat spikes.</li>
+                <li>Raw traceroute triggers false alarms on rate-limited hops.</li>
+                <li>Network tools do not measure HTTP TTFB behind logins.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>How HopTrace Solves It</h3>
+              <ul>
+                <li>TCP 3-way handshake probes on ports 80 and 443.</li>
+                <li>Correlates NIC throughput with Gateway, VPN, and Target RTT.</li>
+                <li>Offline IPtoASN lookup filters rate-limited hops.</li>
+                <li>Layer-7 waterfall separates network RTT from server wait time.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div style="color:var(--text-muted); font-size:0.875rem;">Evidence replaces finger-pointing across support tickets.</div>
+      </section>
+
+      <!-- Slide 3 -->
+      <section class="slide" aria-label="Slide 3: Five Diagnostic Layers">
+        <div>
+          <p class="slide-kicker">03 · Architecture</p>
+          <h2>End-to-End 5-Layer Diagnostic Chain</h2>
+          <p class="lead">One unified view from the local network card up to the application backend.</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Layer</th>
+                <th>What HopTrace Inspects</th>
+                <th>Key Signals</th>
+                <th>Edition</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>L1</code></td>
+                <td>Local Link, Wi-Fi &amp; Multi-WAN</td>
+                <td>Gateway RTT, NIC RX/TX drops, Wi-Fi RSSI, passive Mbps load</td>
+                <td>Free &amp; Pro</td>
+              </tr>
+              <tr>
+                <td><code>L2</code></td>
+                <td>VPN Tunnel &amp; Split-DNS Audit</td>
+                <td>Physical vs VPN RTT, <code>docker0</code> overlap, missing DNS routes</td>
+                <td>Basic / Full (Pro)</td>
+              </tr>
+              <tr>
+                <td><code>L3</code></td>
+                <td>Hybrid MTR &amp; Offline ASN</td>
+                <td>Per-hop P50/P95, MAD jitter, ASN route-change alerts</td>
+                <td>Basic / Full (Pro)</td>
+              </tr>
+              <tr>
+                <td><code>L4</code></td>
+                <td>Parallel DNS Comparison</td>
+                <td>System/VPN DNS vs Cloudflare <code>1.1.1.1</code> &amp; Google <code>8.8.8.8</code></td>
+                <td>1 / 10 Custom (Pro)</td>
+              </tr>
+              <tr>
+                <td><code>L7</code></td>
+                <td>App &amp; Backend Diagnostics</td>
+                <td>DNS, TCP, TLS, TTFB, Download + Browser XHR/fetch capture</td>
+                <td><span class="pill pill-blue">Pro &amp; Corporate</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="color:var(--text-muted); font-size:0.875rem;">Every layer runs in read-only user space.</div>
+      </section>
+
+      <!-- Slide 4 -->
+      <section class="slide" aria-label="Slide 4: Live Watchlist">
+        <div>
+          <p class="slide-kicker">04 · Pro Watchlist (1-Second Interval)</p>
+          <h2>Monitor up to 10 targets concurrently at 1-second resolution.</h2>
+          <div class="grid-2" style="align-items:center;">
+            <div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Target</th>
+                    <th>Host / Port</th>
+                    <th>Role</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Cloudflare Ref</strong></td>
+                    <td><code>1.1.1.1:443</code></td>
+                    <td>Healthy baseline (14 ms)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Google DNS Ref</strong></td>
+                    <td><code>8.8.8.8:443</code></td>
+                    <td>Secondary baseline (16 ms)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>ERP Portal</strong></td>
+                    <td><code>erp.example.com:443</code></td>
+                    <td>Slow TTFB (840 ms)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Cloud API</strong></td>
+                    <td><code>api.example.com:443</code></td>
+                    <td>ISP ASN spike (142 ms)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Office VPN</strong></td>
+                    <td><code>10.8.0.1:443</code></td>
+                    <td>Split-DNS audit (28 ms)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="media-frame">
+              <img src="assets/hero-demo.gif" alt="Animated walkthrough of HopTrace Pro diagnostics">
+            </div>
+          </div>
+        </div>
+        <div style="color:var(--text-muted); font-size:0.875rem;">Free edition monitors 3 targets at 60s. Pro unlocks 10 targets at 1s.</div>
+      </section>
+
+      <!-- Slide 5 -->
+      <section class="slide" aria-label="Slide 5: Layer-7 App & Backend Diagnostics">
+        <div>
+          <p class="slide-kicker">05 · Pro Exclusive: App &amp; Backend Diagnostics</p>
+          <h2>Prove whether the network or the application server is slow.</h2>
+          <p class="lead">
+            When <code>erp.example.com:443</code> feels slow, HopTrace breaks down the exact HTTP timing stages.
+          </p>
+          <div class="card">
+            <h3>HTTP Waterfall Breakdown — ERP Portal</h3>
+            <div class="waterfall">
+              <div class="wf-row">
+                <span>DNS Lookup</span>
+                <div class="wf-track"><div class="wf-fill" style="width:4%; background:var(--teal);"></div></div>
+                <code>8 ms</code>
+              </div>
+              <div class="wf-row">
+                <span>TCP Connect</span>
+                <div class="wf-track"><div class="wf-fill" style="width:8%; background:var(--blue);"></div></div>
+                <code>18 ms</code>
+              </div>
+              <div class="wf-row">
+                <span>TLS Handshake</span>
+                <div class="wf-track"><div class="wf-fill" style="width:10%; background:var(--blue);"></div></div>
+                <code>24 ms</code>
+              </div>
+              <div class="wf-row">
+                <strong style="color:var(--red);">TTFB (Server Wait)</strong>
+                <div class="wf-track"><div class="wf-fill" style="width:92%; background:var(--red);"></div></div>
+                <code style="color:var(--red);">840 ms</code>
+              </div>
+              <div class="wf-row">
+                <span>Download</span>
+                <div class="wf-track"><div class="wf-fill" style="width:5%; background:var(--green);"></div></div>
+                <code>12 ms</code>
+              </div>
+            </div>
+          </div>
+          <p style="margin-top:1rem; color:var(--text-secondary); font-size:0.95rem;">
+            Includes an <strong>Interactive Browser Assessment</strong> window to capture XHR/fetch timings behind login sessions without storing credentials in plain logs.
+          </p>
+        </div>
+        <div style="color:var(--text-muted); font-size:0.875rem;">Isolates backend database or API bottlenecks in seconds.</div>
+      </section>
+
+      <!-- Slide 6 -->
+      <section class="slide" aria-label="Slide 6: VPN Audit & Route Alerts">
+        <div>
+          <p class="slide-kicker">06 · Pro Diagnostics: VPN Audit &amp; Route Alerts</p>
+          <h2>Catch silent VPN misconfigurations and upstream ASN shifts.</h2>
+          <div class="grid-2" style="margin-top:1.25rem;">
+            <div class="card">
+              <span class="pill pill-amber">VPN &amp; Split-DNS Audit</span>
+              <h3 style="margin-top:0.65rem;">Vendor-Agnostic Tunnel Inspection</h3>
+              <ul>
+                <li>Supports WireGuard, OpenVPN, FortiClient, AnyConnect, GlobalProtect, and Tailscale.</li>
+                <li>Detects subnet overlaps such as <code>172.17.0.0/16 (docker0)</code>.</li>
+                <li>Flags missing split-tunnel DNS routes and full-tunnel DNS leaks.</li>
+                <li>Provides exact remediation steps in read-only user space.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <span class="pill">Visual Route &amp; Offline ASN</span>
+              <h3 style="margin-top:0.65rem;">Zero-Cloud IPtoASN &amp; Flapping Alerts</h3>
+              <ul>
+                <li>Multi-sample hybrid MTR tracks P50/P95 latency and MAD jitter per hop.</li>
+                <li>Offline SQLite IPtoASN database resolves ASNs without external API calls.</li>
+                <li>Detects upstream ASN route changes while filtering rate-limited hops.</li>
+                <li>Auto-captures traceroutes when latency spikes or outages occur.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div style="color:var(--text-muted); font-size:0.875rem;">Works identically on Desktop GUI and Headless Server TUI.</div>
+      </section>
+
+      <!-- Slide 7 -->
+      <section class="slide" aria-label="Slide 7: Editions & Next Steps">
+        <div>
+          <p class="slide-kicker">07 · Editions &amp; Licensing</p>
+          <h2>Start Free. Upgrade to Pro or Corporate when you need depth.</h2>
+          <div class="grid-3" style="margin-top:1rem;">
+            <div class="card">
+              <span class="pill">Free</span>
+              <h3 style="margin-top:0.5rem;">Core Diagnostics</h3>
+              <ul>
+                <li>Up to 3 active targets (60s interval)</li>
+                <li>Local link, Multi-WAN &amp; basic VPN audit</li>
+                <li>7d rollup history &amp; basic HTML/PDF report</li>
+                <li>No account required</li>
+              </ul>
+            </div>
+            <div class="card" style="border-color:var(--blue);">
+              <span class="pill pill-blue">Pro (up to 2 devices)</span>
+              <h3 style="margin-top:0.5rem;">Full Engineer Toolkit</h3>
+              <ul>
+                <li>Up to 10 targets at <strong>1s interval</strong></li>
+                <li><strong>App &amp; Backend Diagnostics (L7 + Browser)</strong></li>
+                <li>Full VPN remediation &amp; ASN route alerts</li>
+                <li>90d rollup history + CSV, JSON &amp; PDF reports</li>
+              </ul>
+            </div>
+            <div class="card">
+              <span class="pill pill-amber">Corporate (5+ seats)</span>
+              <h3 style="margin-top:0.5rem;">IT Teams &amp; Branches</h3>
+              <ul>
+                <li>Up to 25 targets at 1s interval</li>
+                <li>365-day rollup &amp; 180d hop comparison</li>
+                <li>Preset JSON deployment &amp; Corporate Bundles</li>
+                <li>Multi-seat licensing via Polar.sh / invoice</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+          <span style="color:var(--text-secondary); font-size:0.95rem;">Download: <code>github.com/apolar76/hoptrace-free/releases/latest</code></span>
+          <a class="btn btn-primary" href="index.html#editions">Compare Editions &amp; Download</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="deck-footer">
+      <span id="slide-counter">Slide 1 / 7</span>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <span>HopTrace · Local-First Network &amp; App Diagnostics</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+      var counter = document.getElementById("slide-counter");
+      var fill = document.getElementById("progress-fill");
+      var current = 0;
+
+      function show(idx) {
+        if (idx < 0) idx = 0;
+        if (idx >= slides.length) idx = slides.length - 1;
+        slides[current].classList.remove("active");
+        current = idx;
+        slides[current].classList.add("active");
+        counter.textContent = "Slide " + (current + 1) + " / " + slides.length;
+        fill.style.width = (((current + 1) / slides.length) * 100).toFixed(2) + "%";
+      }
+
+      document.getElementById("btn-prev").addEventListener("click", function () { show(current - 1); });
+      document.getElementById("btn-next").addEventListener("click", function () { show(current + 1); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
+          e.preventDefault();
+          show(current + 1);
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+          e.preventDefault();
+          show(current - 1);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
