@@ -1,6 +1,11 @@
 # Changelog
 All notable changes are listed here. Format based on Keep a Changelog; versions follow SemVer.
 
+## [2.0.4] - 2026-12-06
+### Security
+- **License Integrity & Key Protection:** Added HMAC-SHA256 license state sealing bound to the local device, sealed stored Polar.sh license keys in SQLite, enforced offline grace window and clock-rollback bounds, and locked Polar.sh sandbox/dev tier simulation out of release builds.
+- **Test Fixture Cleanup:** Replaced internal domain examples in unit test fixtures with standard `example.com` hosts.
+
 ## [2.0.2] - 2026-12-05
 ### Changed
 - **Release & Documentation Alignment:** Updated in-app updater and CI release publishing to target `apolar76/hoptrace-free`, added `GUIDE.md` and Windows SmartScreen / SHA-256 verification notes to `README.md`, and marked the Corporate tier as `On Request` in `README.md` and `Settings & License`.
