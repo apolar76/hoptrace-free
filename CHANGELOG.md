@@ -1,6 +1,10 @@
 # Changelog
 All notable changes are listed here. Format based on Keep a Changelog; versions follow SemVer.
 
+## [2.0.6] - 2026-12-06
+### Changed
+- **Release CI Secrets:** Forwarded `HOPTRACE_POLAR_ORG_ID`, `HOPTRACE_POLAR_PRO_BENEFIT_ID`, `HOPTRACE_POLAR_CORP_BENEFIT_ID`, and `HOPTRACE_LICENSE_SEAL_SECRET` from GitHub Actions Secrets into release builds.
+
 ## [2.0.4] - 2026-12-06
 ### Security
 - **License Integrity & Key Protection:** Added HMAC-SHA256 license state sealing bound to the local device, sealed stored Polar.sh license keys in SQLite, enforced offline grace window and clock-rollback bounds, and locked Polar.sh sandbox/dev tier simulation out of release builds.
