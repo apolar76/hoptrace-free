@@ -1,6 +1,17 @@
 # Changelog
 All notable changes are listed here. Format based on Keep a Changelog; versions follow SemVer.
 
+## [3.0.0] - 2026-12-07
+### Changed
+- **Total Refactoring Design (`Direction A: Swiss Technical Workbench`):**
+  - Overhauled the HopTrace Desktop visual design system (`DESIGN.md`, crafted in Google Stitch project `REDESIGN TOTAL VISUAL HopTrace`) with WCAG AA verified **Light Mode** (`#f4f6f9` alabaster canvas, `#eaeef4` slate rail, `#ffffff` surfaces, `#1d4ed8` cobalt accent) as default alongside a calibrated **Nocturnal Dark Mode** (`#0d1117` canvas, `#131922` rail, `#18202c` surfaces, `#60a5fa` sky-cobalt accent).
+  - Optimized above-the-fold vertical budget at `1024x720` and `1280x800`: compacted the sticky header (`44px`), refined the collapsible watchlist sidebar (`264px`/`280px`), aligned the Advanced Mode Target Command Strip onto a single horizontal row (`>= 1120px`), clamped the 5-column Hardware Readout Strip to a single line (`.readout-strip-clamped`), and collapsed the `Multi-WAN & Uplink` details panel by default so Visual Route & MTR and uPlot charts appear cleanly above the fold.
+  - Polished UI controls and chart presentation: eliminated double `<select>` dropdown carets (`appearance: none` + `select.surface::picker-icon { display: none; }`) and `#interval-select` wrapping, removed the inconsistent `(Pro)` label from Free-tier `Export Printable HTML / PDF`, restructured `Settings & License` tier cards with scannable bulleted capability lists, and aligned all uPlot chart palettes (`live_chart.ts`, `history_chart.ts`, `hop_history_chart.ts`, `app_history_chart.ts`).
+  - Synchronized Desktop GUI, `package.json`, `tauri.conf.json`, and `Cargo.toml` versions to `v3.0.0`.
+
+### Added
+- **Design System & Rollback Documentation:** Added `DESIGN.md`, `REDESIGN_INSTRUCTIONS.md`, and `ROLLBACK_PLAN.md` (with pre-redesign frontend snapshot workflow).
+
 ## [2.2.4] - 2026-12-07
 ### Added
 - **Layer-7 App & Backend Diagnostics in Headless CLI & TUI (`hoptrace-cli`):**
