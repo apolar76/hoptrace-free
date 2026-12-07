@@ -1,6 +1,10 @@
 # Changelog
 All notable changes are listed here. Format based on Keep a Changelog; versions follow SemVer.
 
+## [3.1.1] - 2026-12-07
+### Fixed
+- **VPN & DNS Audit Per-Interface Attribution & False-Positive Guard (`vpn_dns_audit.rs`):** Tracked `owner_interface` per DNS entry (via `resolvectl dns` on Linux when `systemd-resolved` stub is active and adapter `FriendlyName` on Windows), prevented non-VPN or reachable upstream private DNS servers (e.g. local/upstream router DNS on `wlan0`) from triggering false-positive `missing_split_tunnel_dns_route` warnings during split-tunnel VPN sessions, and updated finding summaries/evidence to report the actual DNS source instead of assuming the VPN pushed it.
+
 ## [3.1.0] - 2026-12-07
 ### Fixed
 - **Dev Watcher Stability (`vite.config.ts`):** Expanded `server.watch.ignored` to ignore `**/graphify-out/**`, `**/.gemini/**`, `**/.agents/**`, `**/docs/**`, and `**/stitch-previews/**` so non-source tooling/doc writes no longer trigger full WebView reloads during `tauri dev`.
