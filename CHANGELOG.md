@@ -1,6 +1,13 @@
 # Changelog
 All notable changes are listed here. Format based on Keep a Changelog; versions follow SemVer.
 
+## [3.1.0] - 2026-12-07
+### Fixed
+- **Dev Watcher Stability (`vite.config.ts`):** Expanded `server.watch.ignored` to ignore `**/graphify-out/**`, `**/.gemini/**`, `**/.agents/**`, `**/docs/**`, and `**/stitch-previews/**` so non-source tooling/doc writes no longer trigger full WebView reloads during `tauri dev`.
+
+### Added
+- **UI Mode, Live Scope & Live Monitor Auto-Resume Persistence:** Saved UI mode (`Basic` / `Advanced`), watchlist live scope (`Focused` / `All Active`), and active Live Monitor state in `localStorage` so WebView reloads or app restarts restore the user's selected view and automatically resume Live Monitor if it was running.
+
 ## [3.0.0] - 2026-12-07
 ### Changed
 - **Total Refactoring Design (`Direction A: Swiss Technical Workbench`):**
