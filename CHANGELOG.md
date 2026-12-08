@@ -1,6 +1,10 @@
 # Changelog
 All notable changes are listed here. Format based on Keep a Changelog; versions follow SemVer.
 
+## [3.4.0] - 2026-12-08
+### Changed
+- **Complete HopTrace Rebrand Cleanup:** Replaced remaining `NetInsight` references in Tauri capabilities (`src-tauri/capabilities/default.json`, `src-tauri/gen/schemas/capabilities.json`) and removed legacy `netinsight` database migration path (`src-tauri/src/lib.rs`) and `NETINSIGHT_POLAR_*` environment variable fallbacks (`src-tauri/build.rs`, `src-tauri/src/licensing/mod.rs`).
+
 ## [3.2.0] - 2026-12-08
 ### Added
 - **Wi-Fi Inspection Details (`oui_lookup.rs`, `wifi_inspection.rs`):** Unprivileged read-only Wi-Fi diagnostics for Windows (`wlanapi.dll` + cached `Win32_PnPSignedDriver` metadata) and Linux (`iw`, `nmcli`, `/sys/class/net`, `/proc/net/wireless`), including full 2.4 GHz / 5 GHz (UNII-1..4 + DFS detection for ch 52–144) / 6 GHz classification, RSSI benchmark tiers with proximity hints, negotiated Tx/Rx PHY rates & estimated TCP goodput, offline AP Vendor OUI lookup (with virtual/locally-administered BSSID detection), and an actionable Insight Engine (2.4 vs 5 GHz, DFS, low PHY rate, and legacy driver advisories).
