@@ -1,6 +1,10 @@
 # Changelog
 All notable changes are listed here. Format based on Keep a Changelog; versions follow SemVer.
 
+## [4.0.1] - 2026-12-08
+### Fixed
+- **Wi-Fi Legacy PHY Detection False Positive (`wifi_inspection.rs`):** Replaced raw substring matching (`802.11a`/`802.11b`) in `build_wifi_insights` with exact standard token matching (`is_legacy_phy_standard`) so Wi-Fi 5 (`802.11ac`), Wi-Fi 6 (`802.11ax`), Wi-Fi 7 (`802.11be`), and WiGig (`802.11ad`) links are no longer falsely flagged with `Link speed constrained`.
+
 ## [4.0.0] - 2026-12-08
 ### Changed
 - **UI/UX Redesign ("Calm & Clear" Design System):** Refactored the desktop presentation layer with Tailwind CSS v4 `@theme` tokens and calibrated WCAG AA Light & Dark themes, elevated Status Hero with prominent latency readout, distinct Basic Mode (plain-language labels like Home Router / Internet Provider and progressive disclosure) vs full-density Advanced Mode, technical term tooltips (`ASN`, `NIC drops`, `spike`, `pass-thru`), and responsive layout down to `720x540`.
