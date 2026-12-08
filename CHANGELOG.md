@@ -1,6 +1,15 @@
 # Changelog
 All notable changes are listed here. Format based on Keep a Changelog; versions follow SemVer.
 
+## [3.2.0] - 2026-12-08
+### Added
+- **Wi-Fi Inspection Details (`oui_lookup.rs`, `wifi_inspection.rs`):** Unprivileged read-only Wi-Fi diagnostics for Windows (`wlanapi.dll` + cached `Win32_PnPSignedDriver` metadata) and Linux (`iw`, `nmcli`, `/sys/class/net`, `/proc/net/wireless`), including full 2.4 GHz / 5 GHz (UNII-1..4 + DFS detection for ch 52–144) / 6 GHz classification, RSSI benchmark tiers with proximity hints, negotiated Tx/Rx PHY rates & estimated TCP goodput, offline AP Vendor OUI lookup (with virtual/locally-administered BSSID detection), and an actionable Insight Engine (2.4 vs 5 GHz, DFS, low PHY rate, and legacy driver advisories).
+- **Interactive Wi-Fi Inspection UI (`index.html`, `src/main.ts`, `src/styles.css`):** Clickable `WI-FI / LINK` readout trigger with bordered `Inspect ▾` chip plus a `Wi-Fi Details` rail button opening a full-width collapsible 3-card diagnostic panel with a 5-bar signal meter and `Recent Wi-Fi Transitions (24h)`.
+- **Wi-Fi Transition Timeline & Vendor-Agnostic Evidence Correlation (`schema.sql`, `db/mod.rs`, `export.rs`, `live_chart.ts`, `history_chart.ts`):**
+  - Added `wifi_events` SQLite table and `network_snapshots.wifi_details_json` migration to persist `CHANNEL_SHIFT`, `BAND_CHANGE`, `AP_ROAM`, `SIGNAL_DROP`, `WIFI_DISCONNECT`, `WIFI_RECONNECT`, and `UPLINK_SWITCH` transitions from both environment checks and Live Monitor ticks.
+  - Added vendor-agnostic outage correlation (`±30s`), Wi-Fi environment snapshot, and a chronological `Unified Incident Timeline` across Printable HTML/PDF, JSON, CSV, and Corporate Bundle exports.
+  - Added vertical dashed Wi-Fi transition markers with compact pill labels to both `LiveLatencyChart` and `HistoricalLatencyChart`, plus a `Wi-Fi Transitions (Live Session)` strip under the Live Monitor chart.
+
 ## [3.1.1] - 2026-12-07
 ### Fixed
 - **VPN & DNS Audit Per-Interface Attribution & False-Positive Guard (`vpn_dns_audit.rs`):** Tracked `owner_interface` per DNS entry (via `resolvectl dns` on Linux when `systemd-resolved` stub is active and adapter `FriendlyName` on Windows), prevented non-VPN or reachable upstream private DNS servers (e.g. local/upstream router DNS on `wlan0`) from triggering false-positive `missing_split_tunnel_dns_route` warnings during split-tunnel VPN sessions, and updated finding summaries/evidence to report the actual DNS source instead of assuming the VPN pushed it.
