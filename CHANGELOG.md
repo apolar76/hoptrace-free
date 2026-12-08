@@ -1,6 +1,17 @@
 # Changelog
 All notable changes are listed here. Format based on Keep a Changelog; versions follow SemVer.
 
+## [4.0.0] - 2026-12-08
+### Changed
+- **UI/UX Redesign ("Calm & Clear" Design System):** Refactored the desktop presentation layer with Tailwind CSS v4 `@theme` tokens and calibrated WCAG AA Light & Dark themes, elevated Status Hero with prominent latency readout, distinct Basic Mode (plain-language labels like Home Router / Internet Provider and progressive disclosure) vs full-density Advanced Mode, technical term tooltips (`ASN`, `NIC drops`, `spike`, `pass-thru`), and responsive layout down to `720x540`.
+- **Topology & uPlot Chart Synchronization:** Enlarged and vertically centered the Visual Route SVG canvas (`src/visual_trace.ts`), aligned `#vpn-change-banner` card styling, and refactored all 4 uPlot charts (`live_chart.ts`, `history_chart.ts`, `hop_history_chart.ts`, `app_history_chart.ts`) via `src/chart_theme.ts` to read computed CSS variables and redraw cleanly on theme/tab changes.
+
+### Added
+- **Command Palette (`Ctrl+K`):** Added keyboard-accessible quick action palette triggering existing controls and tab navigation without altering application flows.
+
+### Fixed
+- **Selected Hop Ring Clearance & Live Latency KPI Wrapping:** Adjusted SVG node selection ring offsets (`renderBasicSegmentFlow` and `renderVisualTraceroute`) so status tags, node labels, and animated flow lines never collide with the focus ring, and prevented `Best / Worst` unit wrapping in `Live Latency Graph`.
+
 ## [3.4.0] - 2026-12-08
 ### Changed
 - **Complete HopTrace Rebrand Cleanup:** Replaced remaining `NetInsight` references in Tauri capabilities (`src-tauri/capabilities/default.json`, `src-tauri/gen/schemas/capabilities.json`) and removed legacy `netinsight` database migration path (`src-tauri/src/lib.rs`) and `NETINSIGHT_POLAR_*` environment variable fallbacks (`src-tauri/build.rs`, `src-tauri/src/licensing/mod.rs`).
