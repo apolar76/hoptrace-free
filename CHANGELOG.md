@@ -1,6 +1,10 @@
 # Changelog
 All notable changes are listed here. Format based on Keep a Changelog; versions follow SemVer.
 
+## [4.0.2] - 2026-12-08
+### Fixed
+- **VPN Gateway Liveness Probe & Dual-Audience Audit Clarity (`local_env.rs`, `vpn_dns_audit.rs`, `src/main.ts`):** Added unprivileged ICMP Echo probing (`IcmpSendEcho` on Windows, `ping` on Linux/macOS) before falling back to TCP ports `80/443/53` in `probe_gateway_with_method` / `probe_gateway_rtt` so VPN gateways that answer ICMP ping but silently drop direct TCP probes no longer trigger false-positive timeout warnings. Exposed `vpn_gateway_probe_method` / `physical_gateway_probe_method`, clarified Basic vs Advanced `unresponsive_vpn_gateway` messages across ICMP/TCP/UDP-53, and updated DNS probe error labels (`UDP/53 timed out` / `UDP/53 failed` with error details) in the UI.
+
 ## [4.0.1] - 2026-12-08
 ### Fixed
 - **Wi-Fi Legacy PHY Detection False Positive (`wifi_inspection.rs`):** Replaced raw substring matching (`802.11a`/`802.11b`) in `build_wifi_insights` with exact standard token matching (`is_legacy_phy_standard`) so Wi-Fi 5 (`802.11ac`), Wi-Fi 6 (`802.11ax`), Wi-Fi 7 (`802.11be`), and WiGig (`802.11ad`) links are no longer falsely flagged with `Link speed constrained`.
