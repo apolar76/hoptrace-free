@@ -1,6 +1,13 @@
 # Changelog
 All notable changes are listed here. Format based on Keep a Changelog; versions follow SemVer.
 
+## [4.0.4] - 2026-12-09
+### Fixed
+- **Free-Tier Watchlist Slot Enforcement (`src/main.ts`):** Enforced `max_endpoint_slots` and `max_active_targets` consistently via `getEntitledWatchlistTargets()` / `getEntitledActiveWatchlistTargets()` across `Trace All` batch tracing, `All Active` live monitoring, periodic and VPN-change auto-traces, live button counters, category filters, and export scope dropdowns so downgrading from Pro (with 5+ saved targets) to Free tier strictly caps visible and active/traced destinations at 3.
+
+### Changed
+- **Mission Control Theme with Calm Pill Tabs (`src/styles.css`) & Unified Live Tab Label (`index.html`, `src/main.ts`):** Applied the Mission Control palette and dense hairline layout while preserving Calm-style rounded pill tab buttons, and unified the live monitoring tab label to `Live Stability` across all modes and license tiers.
+
 ## [4.0.2] - 2026-12-08
 ### Fixed
 - **VPN Gateway Liveness Probe & Dual-Audience Audit Clarity (`local_env.rs`, `vpn_dns_audit.rs`, `src/main.ts`):** Added unprivileged ICMP Echo probing (`IcmpSendEcho` on Windows, `ping` on Linux/macOS) before falling back to TCP ports `80/443/53` in `probe_gateway_with_method` / `probe_gateway_rtt` so VPN gateways that answer ICMP ping but silently drop direct TCP probes no longer trigger false-positive timeout warnings. Exposed `vpn_gateway_probe_method` / `physical_gateway_probe_method`, clarified Basic vs Advanced `unresponsive_vpn_gateway` messages across ICMP/TCP/UDP-53, and updated DNS probe error labels (`UDP/53 timed out` / `UDP/53 failed` with error details) in the UI.
