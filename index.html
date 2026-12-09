@@ -935,7 +935,7 @@
     <div class="container header-inner">
       <a class="brand" href="#top" id="top">
         <span>HopTrace</span>
-        <span class="brand-version tabular-nums">v2.2.0</span>
+        <span class="brand-version tabular-nums">v4.0.4</span>
       </a>
 
       <nav class="nav-desktop" aria-label="Primary navigation">
@@ -1121,9 +1121,10 @@
             Run the exact same diagnostic engine on headless Linux servers and Windows Server over SSH with zero GUI library dependencies.
           </p>
           <ul class="cli-bullets">
-            <li>Interactive 6-tab Terminal UI (<code>hoptrace-cli</code>) over SSH.</li>
+            <li>Interactive 7-tab Terminal UI (<code>hoptrace-cli</code>) over SSH, including Layer-7 App &amp; Backend probes (Pro/Corporate).</li>
             <li>Static musl Linux packages (<code>.deb</code>, <code>.rpm</code>, <code>.tar.gz</code>) and Windows Server <code>.zip</code>.</li>
             <li>Scriptable non-interactive subcommands with <code>--json</code> output for cron jobs and incident exports.</li>
+            <li>Follows the same Free, Pro, and Corporate license tiers, including Layer-7 HTTP/API App &amp; Backend probes (Pro/Corporate); <strong>Interactive Browser Assessment requires the Desktop GUI</strong>.</li>
           </ul>
         </div>
 
@@ -1135,7 +1136,7 @@
               <button type="button" class="btn btn-quiet" id="copy-cli-btn">Copy commands</button>
             </div>
           </div>
-          <pre id="cli-commands"><code># Launch interactive 6-tab TUI dashboard over SSH
+          <pre id="cli-commands"><code># Launch interactive 7-tab TUI dashboard over SSH
 hoptrace-cli
 
 # Or run scriptable non-interactive diagnostics
@@ -1144,6 +1145,7 @@ hoptrace-cli ping 1.1.1.1 --port 443 --count 4
 hoptrace-cli dns example.com
 hoptrace-cli trace 1.1.1.1 --max-hops 20
 hoptrace-cli audit
+hoptrace-cli app-probe https://api.example.com --json
 hoptrace-cli monitor --interval 10 --json
 hoptrace-cli export --format json --hours 24 --output report.json</code></pre>
         </div>
@@ -1201,7 +1203,7 @@ hoptrace-cli export --format json --hours 24 --output report.json</code></pre>
             </p>
             <ul class="tier-list">
               <li>Up to 10 active destinations (unlimited slots, 1s minimum interval)</li>
-              <li>App &amp; Backend Diagnostics (Layer-7 HTTP breakdown + Browser Assessment)</li>
+              <li>App &amp; Backend Diagnostics (Layer-7 HTTP breakdown in Desktop &amp; CLI/TUI + Browser Assessment in Desktop GUI)</li>
               <li>Full VPN &amp; Split-DNS audit with remediation steps</li>
               <li>Full offline IPtoASN enrichment, route-change alerts &amp; 90-day history</li>
               <li>System tray silent alerts, CSV/JSON &amp; full HTML/PDF evidence reports</li>
@@ -1298,7 +1300,7 @@ hoptrace-cli export --format json --hours 24 --output report.json</code></pre>
                 <td>Full ASN, filters &amp; route-change alerts</td>
               </tr>
               <tr>
-                <th scope="row">App &amp; Backend Diagnostics (Layer-7 + Browser)</th>
+                <th scope="row">App &amp; Backend Diagnostics (Layer-7 in Desktop &amp; CLI/TUI; Browser Assessment Desktop GUI only)</th>
                 <td>Locked</td>
                 <td>Included</td>
                 <td>Included</td>
@@ -1354,7 +1356,7 @@ hoptrace-cli export --format json --hours 24 --output report.json</code></pre>
         <div class="notice-box">
           <strong>Windows SmartScreen &amp; SHA-256 Checksum Notice</strong>
           Current Windows installers (<code>.exe</code> / <code>.msi</code>) are not yet signed with a paid EV Code Signing Certificate, so Windows SmartScreen may show an "Unknown publisher" warning on first launch. Always verify the release file against <code>SHA256SUMS-windows.txt</code> or <code>SHA256SUMS-linux.txt</code> from GitHub Releases before running:
-          <code>Get-FileHash .\HopTrace_2.0.2_x64-setup.exe -Algorithm SHA256</code> (Windows) or <code>sha256sum -c SHA256SUMS-linux.txt --ignore-missing</code> (Linux).
+          <code>Get-FileHash .\HopTrace_4.0.4_x64-setup.exe -Algorithm SHA256</code> (Windows) or <code>sha256sum -c SHA256SUMS-linux.txt --ignore-missing</code> (Linux).
         </div>
       </div>
     </section>
@@ -1363,7 +1365,7 @@ hoptrace-cli export --format json --hours 24 --output report.json</code></pre>
   <footer class="site-footer">
     <div class="container footer-inner">
       <div>
-        <strong>HopTrace</strong> (v2.2.0) &middot; Local-first network and application latency diagnostics.
+        <strong>HopTrace</strong> (v4.0.4) &middot; Local-first network and application latency diagnostics.
       </div>
       <ul class="footer-links">
         <li><a href="https://github.com/apolar76/hoptrace-free/releases/latest" rel="noopener noreferrer">GitHub Releases</a></li>
