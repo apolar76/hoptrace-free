@@ -1,6 +1,12 @@
 # Changelog
 All notable changes are listed here. Format based on Keep a Changelog; versions follow SemVer.
 
+## [4.1.0] - 2026-12-10
+### Added
+- **Captive Portal Detection & Diagnostic Guard (`captive_portal.rs`, `spike_analysis.rs`, `commands.rs`):** Active plain-HTTP connectivity probe (`generate_204` + Mozilla `success.txt` fallback, `redirect::Policy::none()`) working identically across Linux, Windows, and macOS (Wi-Fi and wired LAN/Ethernet), classifying `login_required` vs `authenticated` vs direct internet, skipping blocked Active ISP lookups when behind a portal wall, and preventing false-positive ISP/upstream outage classifications in `classify_spike` and the Verdict Banner.
+- **Collision-Safe Persistent Captive Portal History (`schema.sql`, `db/mod.rs`):** Added `captive_portal_history` SQLite table keyed on hardware-backed network fingerprints (`gateway_mac` via unprivileged ARP lookup + `gateway_ip` + `ssid`/`bssid`, never bare `gateway_ip`), with 30-day TTL, 5-distinct-day auto-decay, and manual `Forget` reset.
+- **Toolbar Captive Portal Status Bar & 1-Click Login (`index.html`, `src/styles.css`, `src/main.ts`):** Added a Swiss Technical Workbench status bar left of `Refresh Local & VPN Health` that stays hidden on direct internet / mobile tethering, surfaces `Captive Portal · Login Required` with an HSTS-safe `Open Login` browser launcher (plus debounced window-focus auto-recheck for Linux/macOS/Windows) and `Captive Portal · Authenticated` with optional `Forget` action.
+
 ## [4.0.4] - 2026-12-09
 ### Fixed
 - **Free-Tier Watchlist Slot Enforcement (`src/main.ts`):** Enforced `max_endpoint_slots` and `max_active_targets` consistently via `getEntitledWatchlistTargets()` / `getEntitledActiveWatchlistTargets()` across `Trace All` batch tracing, `All Active` live monitoring, periodic and VPN-change auto-traces, live button counters, category filters, and export scope dropdowns so downgrading from Pro (with 5+ saved targets) to Free tier strictly caps visible and active/traced destinations at 3.
