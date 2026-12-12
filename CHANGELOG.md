@@ -1,6 +1,10 @@
 # Changelog
 All notable changes are listed here. Format based on Keep a Changelog; versions follow SemVer.
 
+## [4.2.0] - 2026-12-12
+### Fixed
+- **Clean Removed Targets & Reset History Rollup Cleanup (`src-tauri/src/db/mod.rs`):** Updated `purge_removed_targets_history()` and `reset_observation_history()` to also delete rows from the 1m and 5m latency/route rollup tables (`tcp_ping_rollups_1m`, `tcp_ping_rollups`, `route_hop_rollups_1m`, `route_hop_rollups_5m`) so removed targets no longer linger in the `Recorded Target` dropdown or historical charts.
+
 ## [4.1.0] - 2026-12-10
 ### Added
 - **Captive Portal Detection & Diagnostic Guard (`captive_portal.rs`, `spike_analysis.rs`, `commands.rs`):** Active plain-HTTP connectivity probe (`generate_204` + Mozilla `success.txt` fallback, `redirect::Policy::none()`) working identically across Linux, Windows, and macOS (Wi-Fi and wired LAN/Ethernet), classifying `login_required` vs `authenticated` vs direct internet, skipping blocked Active ISP lookups when behind a portal wall, and preventing false-positive ISP/upstream outage classifications in `classify_spike` and the Verdict Banner.
