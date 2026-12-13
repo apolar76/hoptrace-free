@@ -1,6 +1,11 @@
 # Changelog
 All notable changes are listed here. Format based on Keep a Changelog; versions follow SemVer.
 
+## [4.3.0] - 2026-12-13
+### Added
+- **Basic Mode UI/UX Polish (`index.html`, `src/main.ts`, `src/live_chart.ts`, `src/styles.css`):** Added quick Settings & License header button, verdict status icon, Basic Mode VPN/Link status chips, quick stats strip (`Speed (Ping)`, `Stability`, `Security`), relative time axis labels in `LiveLatencyChart` Basic Mode, inline `DNS Speed Check` card, and plain-language Basic vs Advanced Mode copy/controls.
+- **1-Device Pre-Activated Pro Windows NSIS Build Mode (`Cargo.toml`, `build.rs`, `licensing/mod.rs`, `main.rs`, `updater.rs`, `tauri.bundled-pro.conf.json`, `nsis/bundled-license-hooks.nsh`, `.github/workflows/build.yml`):** Added isolated `bundled-license` Cargo feature with compile-time obfuscated key embedding, Polar Sandbox support scoped to `bundled-license`, `--installer-activate` / `--installer-deactivate` NSIS hooks that claim and release the 1-device slot on install/uninstall (with rollback on activation failure and Option B Free-tier fallback if unsealed/revoked), and a dedicated `build-windows-bundled-pro` GitHub Actions job.
+
 ## [4.2.0] - 2026-12-12
 ### Fixed
 - **Clean Removed Targets & Reset History Rollup Cleanup (`src-tauri/src/db/mod.rs`):** Updated `purge_removed_targets_history()` and `reset_observation_history()` to also delete rows from the 1m and 5m latency/route rollup tables (`tcp_ping_rollups_1m`, `tcp_ping_rollups`, `route_hop_rollups_1m`, `route_hop_rollups_5m`) so removed targets no longer linger in the `Recorded Target` dropdown or historical charts.
