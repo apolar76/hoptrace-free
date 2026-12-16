@@ -4,6 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HopTrace Pro &amp; Corporate Presentation Deck</title>
+  <meta name="description" content="7-slide overview of HopTrace local-first network, Wi-Fi, VPN Split-DNS, and Layer-7 application diagnostics for Windows and Linux.">
+  <link rel="canonical" href="https://apolar76.github.io/hoptrace-free/deck.html">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="HopTrace Pro &amp; Corporate Presentation Deck">
+  <meta property="og:description" content="7-slide overview of HopTrace local-first network, Wi-Fi, VPN Split-DNS, and Layer-7 application diagnostics.">
+  <meta property="og:url" content="https://apolar76.github.io/hoptrace-free/deck.html">
+  <meta property="og:image" content="https://apolar76.github.io/hoptrace-free/assets/og-card.png">
   <style>
     :root {
       --bg-canvas: #0b1120;
@@ -308,7 +316,7 @@
     <header class="deck-topbar">
       <div class="deck-brand">
         <span>HopTrace</span>
-        <span class="pill">v4.0.4</span>
+        <span class="pill" data-hoptrace-version="tag">v4.3.0</span>
         <span class="pill pill-blue">Pro &amp; Corporate Deck</span>
       </div>
       <div class="deck-actions">
@@ -339,8 +347,8 @@
               <p>Stores diagnostic history locally with WAL-safe backup. No user accounts and no telemetry.</p>
             </div>
             <div class="card">
-              <h3>Desktop GUI &amp; SSH TUI</h3>
-              <p>Native desktop app plus static musl <code>hoptrace-cli</code> binary for headless servers.</p>
+              <h3>Basic &amp; Advanced Modes</h3>
+              <p>Plain-language verdicts for everyday users plus full-density telemetry and <code>Ctrl+K</code> palette for engineers.</p>
             </div>
           </div>
         </div>
@@ -495,7 +503,7 @@
             When <code>erp.example.com:443</code> feels slow, HopTrace breaks down the exact HTTP timing stages.
           </p>
           <div class="card">
-            <h3>HTTP Waterfall Breakdown — ERP Portal</h3>
+            <h3>HTTP Waterfall Breakdown: ERP Portal</h3>
             <div class="waterfall">
               <div class="wf-row">
                 <span>DNS Lookup</span>
@@ -554,7 +562,7 @@
                 <li>Multi-sample hybrid MTR tracks P50/P95 latency and MAD jitter per hop.</li>
                 <li>Offline SQLite IPtoASN database resolves ASNs without external API calls.</li>
                 <li>Detects upstream ASN route changes while filtering rate-limited hops.</li>
-                <li>Auto-captures traceroutes when latency spikes or outages occur.</li>
+                <li>Detects channel shifts, DFS/RSSI drops, and captive portals without false ISP outage alerts.</li>
               </ul>
             </div>
           </div>
@@ -643,6 +651,36 @@
           show(current - 1);
         }
       });
+
+      (async function () {
+        var cacheKey = "hoptrace-latest-release-v1";
+        var now = Date.now();
+        function applyTag(tag) {
+          if (!tag) return;
+          var clean = tag.charAt(0) === "v" ? tag : "v" + tag;
+          document.querySelectorAll('[data-hoptrace-version="tag"]').forEach(function (el) {
+            el.textContent = clean;
+          });
+        }
+        try {
+          var cached = JSON.parse(sessionStorage.getItem(cacheKey) || "null");
+          if (cached && cached.tag && now - cached.ts < 3600000) {
+            applyTag(cached.tag);
+            return;
+          }
+        } catch (e) {}
+        try {
+          var res = await fetch("https://api.github.com/repos/apolar76/hoptrace-free/releases/latest", {
+            headers: { Accept: "application/vnd.github+json" }
+          });
+          if (!res.ok) return;
+          var data = await res.json();
+          if (data && typeof data.tag_name === "string" && /^v?\d+\.\d+\.\d+/.test(data.tag_name)) {
+            applyTag(data.tag_name);
+            try { sessionStorage.setItem(cacheKey, JSON.stringify({ tag: data.tag_name, ts: now })); } catch (e) {}
+          }
+        } catch (e) {}
+      })();
     })();
   </script>
 </body>

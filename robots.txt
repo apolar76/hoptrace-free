@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://apolar76.github.io/hoptrace-free/sitemap.xml
