@@ -1,6 +1,14 @@
 # Changelog
 All notable changes are listed here. Format based on Keep a Changelog; versions follow SemVer.
 
+## [4.3.2] - 2026-12-18
+### Added
+- **Live Recovery Detection & Route Snapshot Refresh Banner (`index.html`, `src/main.ts`):** Added `#trace-recovery-banner` with healthy-streak detection after spikes and a 1-click `Refresh Route Now` action (plus auto-refresh guard) when live probes recover from a degraded snapshot.
+
+### Changed
+- **Spike-Threshold-Aware Hop Bottleneck Analysis (`traceroute.rs`, `commands.rs`, `hoptrace-cli.rs`, `cli_tui.rs`, `src/main.ts`):** Propagated `spike_threshold_ms` into `analyze_hop_health` / `execute_hybrid_traceroute` so bottleneck detection scales dynamically with the user's configured spike threshold.
+- **Responsive Visual Route SVG Sizing (`src/visual_trace.ts`, `src/main.ts`):** Measured inner canvas width excluding padding, applied `maxWidth` clamping, and wired `ResizeObserver` / tab-switch layout sync so the Visual Route topology fits cleanly on tab switch and window resize.
+
 ## [4.3.0] - 2026-12-13
 ### Added
 - **Basic Mode UI/UX Polish (`index.html`, `src/main.ts`, `src/live_chart.ts`, `src/styles.css`):** Added quick Settings & License header button, verdict status icon, Basic Mode VPN/Link status chips, quick stats strip (`Speed (Ping)`, `Stability`, `Security`), relative time axis labels in `LiveLatencyChart` Basic Mode, inline `DNS Speed Check` card, and plain-language Basic vs Advanced Mode copy/controls.
