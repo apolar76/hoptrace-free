@@ -1,6 +1,13 @@
 # Changelog
 All notable changes are listed here. Format based on Keep a Changelog; versions follow SemVer.
 
+## [4.3.4] - 2026-12-18
+### Added
+- **Interactive Browser Auth vs Unauth Comparison Panel (`index.html`, `src/styles.css`, `src/main.ts`, `src-tauri/src/db/app_intelligence.rs`):** Added a full side-by-side comparison view with session metadata strip, 7-metric delta table (`Avg/P95 TTFB`, `FCP`, `DOM Content Loaded`, `Page Load Event`, `Slowest Request Total`, `Requests Recorded`), matched request URLs table, per-session top slowest requests view, comparability rationale, and hover phase-breakdown tooltips on `Total` duration columns.
+
+### Fixed
+- **App Intelligence P95 Server Wait (TTFB) Calculation (`src-tauri/src/db/app_intelligence.rs`):** Fixed `calculate_percentile_ms` calls passing `0.95` instead of `95.0` (which previously computed P0.95 instead of P95) and refreshed P95 on read for existing single-batch interactive browser runs.
+
 ## [4.3.2] - 2026-12-18
 ### Added
 - **Live Recovery Detection & Route Snapshot Refresh Banner (`index.html`, `src/main.ts`):** Added `#trace-recovery-banner` with healthy-streak detection after spikes and a 1-click `Refresh Route Now` action (plus auto-refresh guard) when live probes recover from a degraded snapshot.
