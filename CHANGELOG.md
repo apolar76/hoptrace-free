@@ -1,6 +1,10 @@
 # Changelog
 All notable changes are listed here. Format based on Keep a Changelog; versions follow SemVer.
 
+## [4.4.0] - 2026-12-20
+### Added
+- **Zen Pulse Command Center for Basic Mode (`index.html`, `src/styles.css`, `src/main.ts`):** Redesigned Basic Mode into a calm, single-screen Zen Pulse Command Center with a 1-click `Advanced View` button hiding all technical workbench controls, an integrated header target selector, an Ambient Pulse status centerpiece with plain-language verdicts, a 3-metric summary strip (`Speed`, `Reliability`, `Security`), a frameless Connection Path strip, and a bottom dock with slide-up drawers (`Live Graph`, `Security & DNS`, `History & ISP Report`, and `Wi-Fi & Link Details`) plus Settings back-navigation.
+
 ## [4.3.4] - 2026-12-18
 ### Added
 - **Interactive Browser Auth vs Unauth Comparison Panel (`index.html`, `src/styles.css`, `src/main.ts`, `src-tauri/src/db/app_intelligence.rs`):** Added a full side-by-side comparison view with session metadata strip, 7-metric delta table (`Avg/P95 TTFB`, `FCP`, `DOM Content Loaded`, `Page Load Event`, `Slowest Request Total`, `Requests Recorded`), matched request URLs table, per-session top slowest requests view, comparability rationale, and hover phase-breakdown tooltips on `Total` duration columns.
