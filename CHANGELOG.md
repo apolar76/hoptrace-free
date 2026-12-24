@@ -1,6 +1,10 @@
 # Changelog
 All notable changes are listed here. Format based on Keep a Changelog; versions follow SemVer.
 
+## [4.4.2] - 2026-12-24
+### Fixed
+- **ISP Report Export Feedback & Direct Disk Save (`index.html`, `src/styles.css`, `src/main.ts`, `src-tauri/src/export.rs`, `src-tauri/src/commands.rs`, `src-tauri/src/lib.rs`):** Fixed missing export notifications in Basic Mode's **Recent Events & ISP Report** drawer (and upgraded Advanced Mode export feedback) to show live generating status, exact saved file format/size/folder path in the OS Downloads directory (with safe same-second collision suffixes and Blob fallback), PDF print guidance for HTML reports, and direct **Open in Browser** / **Open File** and **Open Folder** actions validated strictly within the reports directory.
+
 ## [4.4.0] - 2026-12-20
 ### Added
 - **Zen Pulse Command Center for Basic Mode (`index.html`, `src/styles.css`, `src/main.ts`):** Redesigned Basic Mode into a calm, single-screen Zen Pulse Command Center with a 1-click `Advanced View` button hiding all technical workbench controls, an integrated header target selector, an Ambient Pulse status centerpiece with plain-language verdicts, a 3-metric summary strip (`Speed`, `Reliability`, `Security`), a frameless Connection Path strip, and a bottom dock with slide-up drawers (`Live Graph`, `Security & DNS`, `History & ISP Report`, and `Wi-Fi & Link Details`) plus Settings back-navigation.
